@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="영상 스튜디오">
-<title>영상 스튜디오</title>
+<title>영상 스튜디오 Pro</title>
 <style>
   :root { color-scheme: light dark; }
   * { box-sizing: border-box; }
@@ -18,14 +18,14 @@
   .card { border: 1px solid #8884; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
   summary { font-size: 16px; font-weight: 600; }
   label { display: block; font-size: 14px; margin: 12px 0 4px; opacity: .8; }
-  input[type=text], input[type=password], textarea, select {
+  input[type=text], input[type=password], input[type=number], textarea, select {
     width: 100%; font-size: 16px; padding: 10px; border-radius: 8px;
     border: 1px solid #8886; background: transparent; color: inherit;
   }
-  textarea { min-height: 130px; }
+  textarea { min-height: 145px; }
   button {
     font-size: 16px; padding: 12px 14px; border-radius: 10px; border: 0;
-    background: #2563eb; color: #fff; margin-top: 8px;
+    background: #2563eb; color: #fff; margin-top: 8px; font-weight: 600;
   }
   button.sub { background: #6b7280; }
   button.big { width: 100%; padding: 15px; font-size: 17px; }
@@ -34,21 +34,22 @@
   .btns button { flex: 1; }
   .check { display: flex; align-items: center; gap: 8px; margin: 10px 0; font-size: 16px; }
   .check input { width: 22px; height: 22px; }
-  .small { font-size: 13px; opacity: .7; margin-top: 6px; }
-  #status { font-size: 15px; margin: 12px 0; white-space: pre-wrap; min-height: 22px; }
-  canvas { display: block; margin: 8px auto; width: auto; max-width: 100%; max-height: 60vh; border-radius: 8px; background: #000; }
+  .small { font-size: 13px; opacity: .75; margin-top: 6px; }
+  #status { font-size: 15px; margin: 12px 0; white-space: pre-wrap; min-height: 22px; font-weight: 500; }
+  #progressWrap { width: 100%; height: 8px; background: #8883; border-radius: 99px; overflow: hidden; margin: 8px 0 12px; display: none; }
+  #progressBar { width: 0%; height: 100%; background: #2563eb; transition: width 0.15s linear; }
   #result video { width: 100%; max-height: 70vh; background: #000; border-radius: 8px; }
   #dl { display: inline-block; margin-top: 10px; }
 </style>
 </head>
 <body>
-<h1>영상 음성·글자 스튜디오</h1>
+<h1>영상 음성·글자 스튜디오 Pro</h1>
 
 <details class="card" id="settings">
   <summary>⚙️ 음성 설정 (처음 한 번만)</summary>
   <label for="apikey">Google Cloud API 키</label>
   <input id="apikey" type="password" autocomplete="off" placeholder="AIza...">
-  <div class="small">이 키는 이 아이폰의 브라우저에만 저장돼요. 화면을 캡처해서 남에게 보내지 마세요. 키가 없으면 음성 없이 글자 자막만 쓸 수 있어요.</div>
+  <div class="small">이 키는 이 아이폰의 브라우저에만 저장돼요. 키가 없으면 음성 없이 글자 자막만 쓸 수 있어요.</div>
   <button id="btnVoices" class="sub" type="button">목소리 목록 불러오기</button>
   <label for="voice">목소리</label>
   <select id="voice"><option value="">(먼저 목록을 불러오세요)</option></select>
@@ -61,26 +62,37 @@
 </details>
 
 <div class="card">
-  <label for="file" style="margin-top:0">1. 영상 (사진 앱에서 선택)</label>
+  <label for="file" style="margin-top:0">1. 영상 선택 (아이폰 사진 앱)</label>
   <input id="file" type="file" accept="video/*">
   <div id="finfo" class="small"></div>
 </div>
 
 <div class="card">
-  <label for="script" style="margin-top:0">2. 읽어줄 글 (문장 끝에 마침표를 찍거나 줄을 바꿔 주세요)</label>
-  <textarea id="script"></textarea>
-  <label for="title">화면 위쪽에 계속 띄울 글 (선택)</label>
+  <label for="script" style="margin-top:0">2. 넣을 글 (원하는 순간을 앞에 적으세요)</label>
+  <textarea id="script" placeholder="예시:
+0:02 영상이 시작되고 첫 문장이 나와요
+0:05-0:08 딱 5초부터 8초까지만 보여줄 글
+0:10 여기서 다음 포인트로 넘어가요"></textarea>
+  <div class="small">
+    • <b>0:05 글</b> 또는 <b>5초 글</b>: 해당 시점부터 표시<br>
+    • <b>0:05-0:09 글</b> 또는 <b>5~9초 글</b>: 지정한 구간만 표시<br>
+    • 시간 없이 줄만 적으면 영상 길이에 맞춰 순서대로 자동 배치돼요.
+  </div>
+  <label for="subDelay">시간 표시가 없는 일반 글의 첫 시작 지연(초)</label>
+  <input id="subDelay" type="number" min="0" max="60" step="0.5" value="0.5">
+  <label for="title">화면 위쪽에 계속 띄울 고정 제목 (선택)</label>
   <input id="title" type="text">
 </div>
 
 <div class="card">
-  <label style="margin-top:0">3. 옵션</label>
-  <div class="check"><input id="useTts" type="checkbox" checked><span>글을 음성으로 읽기</span></div>
+  <label style="margin-top:0">3. 출력 설정 (iPhone Pro Max 최적화)</label>
+  <div class="check"><input id="useTts" type="checkbox"><span>글을 음성(TTS)으로 읽기</span></div>
   <div class="check"><input id="showSub" type="checkbox" checked><span>글을 화면 아래에 자막으로 띄우기</span></div>
-  <label for="quality">화질</label>
+  <label for="quality">화질 및 프레임</label>
   <select id="quality">
-    <option value="720">720p (빠르고 안정적)</option>
-    <option value="1080">1080p (고화질, 느림)</option>
+    <option value="1080_30" selected>1080p 30fps (FHD 고화질 · 랙 없이 가장 안정적)</option>
+    <option value="1080_60">1080p 60fps (FHD 초부드러움 · Pro Max 전용)</option>
+    <option value="720_30">720p 30fps (빠른 변환 · 용량 절약)</option>
   </select>
   <label for="orig">원본 소리</label>
   <select id="orig">
@@ -97,7 +109,7 @@
 <button id="btnMake" type="button" class="big">② 영상 만들기</button>
 
 <div id="status"></div>
-<canvas id="canvas" hidden></canvas>
+<div id="progressWrap"><div id="progressBar"></div></div>
 
 <div id="result" class="card" hidden>
   <video id="resultVideo" controls playsinline></video>
@@ -105,29 +117,38 @@
   <a id="dl" class="small" download="video.mp4">파일로 내려받기</a>
 </div>
 
-<div class="small">영상을 만드는 동안에는 <b>화면을 켜둔 채</b> 이 화면에 머물러 주세요. 다른 앱으로 이동하거나 화면이 꺼지면 중단돼요. 영상 길이와 비슷한 시간이 걸려요.</div>
+<div class="small">영상을 만드는 동안에는 <b>화면을 켜둔 채</b> 이 화면에 머물러 주세요. (오프스크린 GPU 가속으로 렌더링 중 화면 미리보기를 생략해 프레임을 최대로 방어합니다.)</div>
 
 <script>
 (function () {
 'use strict';
 
 var $ = function (id) { return document.getElementById(id); };
-var START_DELAY = 0.3;   // 영상 시작 후 음성이 나오기까지(초)
-var GAP = 0.25;          // 문장 사이 쉬는 시간(초)
+var GAP = 0.2;
 
 function lsGet(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
 function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
-var ctx = null;          // 오디오 컨텍스트
-var videoEl = null;      // 선택한 영상
+var ctx = null;
+var videoEl = null;
 var videoUrl = null;
-var narr = null;         // 만들어 둔 음성 {key, buffers, cues, end}
+var narr = null;
 var busy = false;
 var resultBlob = null;
 var resultUrl = null;
-var wrapCache = new Map();
 
 function setStatus(t) { $('status').textContent = t; }
+function setProgress(pct) {
+  var wrap = $('progressWrap');
+  var bar = $('progressBar');
+  if (pct === null) {
+    wrap.style.display = 'none';
+    bar.style.width = '0%';
+  } else {
+    wrap.style.display = 'block';
+    bar.style.width = Math.max(0, Math.min(100, pct)) + '%';
+  }
+}
 
 function getCtx() {
   if (!ctx) {
@@ -138,13 +159,73 @@ function getCtx() {
   return ctx;
 }
 
-function splitSentences(text) {
-  return text.trim().replace(/([.!?])[ \t]+/g, '$1\n').split(/\n+/)
-    .map(function (s) { return s.trim(); }).filter(Boolean);
+function parseTimeToken(tok) {
+  if (!tok) return null;
+  var s = tok.trim().replace(/초$/i, '');
+  if (/^\d+(?:\.\d+)?$/.test(s)) return parseFloat(s);
+  var m = s.match(/^(\d+):(\d+(?:\.\d+)?)$/);
+  if (m) return parseInt(m[1], 10) * 60 + parseFloat(m[2]);
+  return null;
+}
+
+function parseLines(text, duration) {
+  var rawLines = text.split(/\n+/).map(function (l) { return l.trim(); }).filter(Boolean);
+  var items = [];
+
+  rawLines.forEach(function (line) {
+    var rangeMatch = line.match(/^\[?(\d+(?::\d+(?:\.\d+)?)?초?)\s*(?:-|~|–|—)\s*(\d+(?::\d+(?:\.\d+)?)?초?)\]?\s*[:\-]?\s*(.+)$/);
+    if (rangeMatch) {
+      var st = parseTimeToken(rangeMatch[1]);
+      var en = parseTimeToken(rangeMatch[2]);
+      if (st !== null && en !== null && en > st) {
+        items.push({ text: rangeMatch[3].trim(), start: st, end: en, hasTime: true, fixedEnd: true });
+        return;
+      }
+    }
+    var startMatch = line.match(/^\[?(\d+:\d+(?:\.\d+)?|\d+(?:\.\d+)?초)\]?\s*[:\-]?\s+(.+)$/);
+    if (startMatch) {
+      var t = parseTimeToken(startMatch[1]);
+      if (t !== null) {
+        items.push({ text: startMatch[2].trim(), start: t, end: null, hasTime: true, fixedEnd: false });
+        return;
+      }
+    }
+    line.replace(/([.!?])[ \t]+/g, '$1\n').split(/\n+/).forEach(function (part) {
+      var p = part.trim();
+      if (p) items.push({ text: p, start: null, end: null, hasTime: false, fixedEnd: false });
+    });
+  });
+
+  var dur = (duration && isFinite(duration) && duration > 0) ? duration : 15;
+  var delay = Math.max(0, parseFloat($('subDelay').value) || 0);
+
+  var autoItems = items.filter(function (x) { return !x.hasTime; });
+  if (autoItems.length > 0) {
+    var available = Math.max(1, dur - delay);
+    var step = available / autoItems.length;
+    autoItems.forEach(function (item, idx) {
+      item.start = delay + idx * step;
+      item.end = Math.min(dur, item.start + Math.max(1.2, step - GAP));
+    });
+  }
+
+  var timedItems = items.filter(function (x) { return x.hasTime && !x.fixedEnd; }).sort(function (a, b) { return a.start - b.start; });
+  timedItems.forEach(function (item, idx) {
+    var nextStart = (idx + 1 < timedItems.length) ? timedItems[idx + 1].start - GAP : item.start + 3.0;
+    item.end = Math.max(item.start + 1.0, Math.min(dur, nextStart));
+  });
+
+  return items.filter(function (x) { return x.text; }).sort(function (a, b) { return a.start - b.start; });
 }
 
 function narrKey() {
-  return JSON.stringify([$('script').value.trim(), $('voice').value, $('rate').value]);
+  return JSON.stringify([
+    $('script').value,
+    $('voice').value,
+    $('rate').value,
+    $('subDelay').value,
+    videoEl ? videoEl.duration : 0
+  ]);
 }
 
 function setBtns() {
@@ -153,7 +234,6 @@ function setBtns() {
   $('btnListen').disabled = busy || !narr;
 }
 
-// ---------- 설정 ----------
 $('apikey').value = lsGet('gkey', '');
 $('rate').value = lsGet('grate', '1');
 if (!$('apikey').value) $('settings').open = true;
@@ -208,7 +288,6 @@ function loadVoices() {
 $('btnVoices').onclick = loadVoices;
 if ($('apikey').value) loadVoices();
 
-// ---------- 음성(TTS) ----------
 function ttsBuffer(text, voice, rate, key) {
   return gFetch('https://texttospeech.googleapis.com/v1/text:synthesize?key=' + encodeURIComponent(key), {
     method: 'POST',
@@ -231,29 +310,35 @@ $('btnTts').onclick = function () {
   var key = $('apikey').value.trim();
   var voice = $('voice').value;
   var rate = parseFloat($('rate').value) || 1;
-  var sentences = splitSentences($('script').value);
+  var parsed = parseLines($('script').value, videoEl ? videoEl.duration : 0);
   if (!key) { $('settings').open = true; setStatus('음성 설정에서 Google Cloud API 키를 입력해 주세요.'); return; }
   if (!voice) { $('settings').open = true; setStatus('음성 설정에서 [목소리 목록 불러오기]를 눌러 목소리를 골라 주세요.'); return; }
-  if (!sentences.length) { setStatus('읽어줄 글을 적어 주세요.'); return; }
+  if (!parsed.length) { setStatus('읽어줄 글을 적어 주세요.'); return; }
 
   var c;
-  try { c = getCtx(); c.resume(); } catch (e) { setStatus(e.message); return; }   // 터치 안에서 오디오를 깨운다
+  try { c = getCtx(); c.resume(); } catch (e) { setStatus(e.message); return; }
   busy = true; setBtns();
   var buffers = [];
   var chain = Promise.resolve();
-  sentences.forEach(function (s, i) {
+  parsed.forEach(function (item, i) {
     chain = chain.then(function () {
-      setStatus('음성을 만드는 중... (' + (i + 1) + '/' + sentences.length + ')');
-      return ttsBuffer(s, voice, rate, key).then(function (b) { buffers.push(b); });
+      setStatus('음성을 만드는 중... (' + (i + 1) + '/' + parsed.length + ')');
+      return ttsBuffer(item.text, voice, rate, key).then(function (b) { buffers.push(b); });
     });
   });
   chain.then(function () {
-    var t = START_DELAY, cues = [];
+    var cursor = 0;
+    var cues = [];
+    var maxEnd = videoEl && videoEl.duration ? videoEl.duration : 0;
     buffers.forEach(function (b, i) {
-      cues.push({ start: t, end: t + b.duration, text: sentences[i] });
-      t += b.duration + GAP;
+      var item = parsed[i];
+      var st = (item.start !== null) ? Math.max(cursor, item.start) : cursor;
+      var en = Math.max(st + b.duration, item.end || 0);
+      cues.push({ start: st, end: en, speakAt: st, text: item.text });
+      cursor = en + GAP;
+      if (en > maxEnd) maxEnd = en;
     });
-    narr = { key: narrKey(), buffers: buffers, cues: cues, end: cues[cues.length - 1].end + 0.3 };
+    narr = { key: narrKey(), buffers: buffers, cues: cues, end: maxEnd };
     setStatus('음성이 준비됐어요. [음성 들어보기]로 확인하거나 [영상 만들기]를 누르세요.');
   }).catch(function (e) {
     narr = null;
@@ -270,12 +355,11 @@ $('btnListen').onclick = function () {
     var s = c.createBufferSource();
     s.buffer = b;
     s.connect(c.destination);
-    s.start(t0 + narr.cues[i].start - START_DELAY);
+    s.start(t0 + narr.cues[i].speakAt);
   });
   setStatus('재생 중...');
 };
 
-// ---------- 영상 선택 ----------
 $('file').onchange = function () {
   var f = $('file').files[0];
   if (!f) return;
@@ -287,7 +371,8 @@ $('file').onchange = function () {
   v.setAttribute('playsinline', '');
   v.setAttribute('webkit-playsinline', '');
   v.preload = 'auto';
-  v.style.cssText = 'position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
+  v.muted = false;
+  v.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:16px;height:16px;opacity:0;pointer-events:none';
   v.onloadedmetadata = function () {
     $('finfo').textContent = f.name + ' · ' + v.videoWidth + 'x' + v.videoHeight + ' · ' + v.duration.toFixed(1) + '초';
     setStatus('영상을 불러왔어요. 글을 적고 옵션을 고르세요.');
@@ -299,12 +384,9 @@ $('file').onchange = function () {
   $('result').hidden = true;
 };
 
-// ---------- 그리기 ----------
 function fontOf(size) { return '700 ' + size + 'px "Apple SD Gothic Neo", -apple-system, sans-serif'; }
 
 function wrapText(g, text, size, maxW) {
-  var key = size + '|' + text;
-  if (wrapCache.has(key)) return wrapCache.get(key);
   g.font = fontOf(size);
   var out = [], cur = '';
   for (var ch of text) {
@@ -316,32 +398,43 @@ function wrapText(g, text, size, maxW) {
     }
   }
   if (cur.trim()) out.push(cur.trim());
-  wrapCache.set(key, out);
   return out;
 }
 
-function drawText(g, W, text, size, y, bottomAnchored) {
+// 자막 텍스트를 오프스크린 캔버스(투명 PNG 레이어)로 미리 1번만 렌더링해 매 프레임 재계산 제거
+function buildTextLayer(W, H, text, size, y, bottomAnchored) {
+  var layer = document.createElement('canvas');
+  layer.width = W;
+  layer.height = H;
+  var g = layer.getContext('2d');
   var lines = wrapText(g, text, size, W * 0.88);
-  var lh = size * 1.3;
+  var lh = size * 1.32;
   g.font = fontOf(size);
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   g.lineJoin = 'round';
-  g.lineWidth = size / 5;
-  g.strokeStyle = 'rgba(0,0,0,0.9)';
+  g.lineWidth = Math.max(4, Math.round(size / 4.8));
+  g.strokeStyle = 'rgba(0,0,0,0.92)';
   g.fillStyle = '#ffffff';
   var startY = bottomAnchored ? y - (lines.length - 1) * lh : y;
   lines.forEach(function (ln, i) {
     g.strokeText(ln, W / 2, startY + i * lh);
     g.fillText(ln, W / 2, startY + i * lh);
   });
+  return layer;
 }
 
 function pickMime() {
   if (!window.MediaRecorder) return null;
+  // iPhone Pro Max 하드웨어 H.264 High Profile 인코더 우선 선택
   var list = [
-    'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4',
-    'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'
+    'video/mp4;codecs=avc1.640028,mp4a.40.2',
+    'video/mp4;codecs=avc1.4D4028,mp4a.40.2',
+    'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+    'video/mp4;codecs=avc1,mp4a.40.2',
+    'video/mp4',
+    'video/webm;codecs=vp9,opus',
+    'video/webm'
   ];
   for (var i = 0; i < list.length; i++) {
     if (MediaRecorder.isTypeSupported(list[i])) return list[i];
@@ -349,25 +442,22 @@ function pickMime() {
   return '';
 }
 
-// ---------- 영상 만들기 ----------
-// 주의: 이 함수는 [영상 만들기]를 누른 바로 그 순간(터치 안)에 영상 재생을 시작해야 해서
-//       재생 시작 전에는 await를 쓰지 않는다.
 async function renderVideo(o) {
   var c = getCtx();
   var v = videoEl;
-  var W = o.W, H = o.H;
-  var canvas = $('canvas');
+  var W = o.W, H = o.H, FPS = o.fps;
+
+  // 화면 밖에 오프스크린 캔버스 생성 (Safari 화면 리페인트 부하 제거)
+  var canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
-  canvas.hidden = false;
-  var g = canvas.getContext('2d');
-  var bg = document.createElement('canvas');
-  bg.width = 36;
-  bg.height = Math.max(2, Math.round(36 * H / W));
-  var bgc = bg.getContext('2d');
-  wrapCache.clear();
+  var g = canvas.getContext('2d', { alpha: false, desynchronized: true });
 
-  // 영상 소리 + 음성을 하나로 섞어서 녹화용 출력으로 보낸다
+  var bg = document.createElement('canvas');
+  bg.width = 16;
+  bg.height = Math.max(2, Math.round(16 * H / W));
+  var bgc = bg.getContext('2d', { alpha: false });
+
   var dest = c.createMediaStreamDestination();
   if (!v._node) v._node = c.createMediaElementSource(v);
   try { v._node.disconnect(); } catch (e) {}
@@ -376,57 +466,73 @@ async function renderVideo(o) {
   v._node.connect(gain);
   gain.connect(dest);
 
-  // 글자가 나오는 구간
   var cues = [];
   var total = v.duration;
   if (o.useTts && narr) {
     if (o.showSub) cues = narr.cues;
     total = Math.max(v.duration, narr.end);
-  } else if (o.showSub && o.sentences.length) {
-    var step = v.duration / o.sentences.length;
-    cues = o.sentences.map(function (s, i) { return { start: i * step, end: (i + 1) * step, text: s }; });
+  } else if (o.showSub && o.cues.length) {
+    cues = o.cues;
   }
 
-  function draw(t) {
-    var vw = v.videoWidth, vh = v.videoHeight;
-    // 배경: 영상을 꽉 채워 아주 작게 그린 뒤 크게 늘려서 흐리게 만든다
-    var sc = Math.max(bg.width / vw, bg.height / vh);
-    var bw = vw * sc, bh = vh * sc;
-    bgc.drawImage(v, (bg.width - bw) / 2, (bg.height - bh) / 2, bw, bh);
-    g.imageSmoothingEnabled = true;
-    g.imageSmoothingQuality = 'high';
-    g.drawImage(bg, 0, 0, W, H);
-    g.fillStyle = 'rgba(0,0,0,0.25)';
-    g.fillRect(0, 0, W, H);
-    // 앞: 영상 전체가 보이게
-    var sf = Math.min(W / vw, H / vh);
-    var fw = vw * sf, fh = vh * sf;
-    g.drawImage(v, (W - fw) / 2, (H - fh) / 2, fw, fh);
-    // 글자
-    if (o.title) drawText(g, W, o.title, Math.round(W * 0.062), H * 0.09, false);
-    for (var i = 0; i < cues.length; i++) {
-      if (t >= cues[i].start && t < cues[i].end) {
-        drawText(g, W, cues[i].text, Math.round(W * 0.056), H * 0.8, true);
+  // 자막 & 제목 레이어 사전 렌더링 (렌더링 루프 중 텍스트 연산 0%)
+  var titleLayer = o.title ? buildTextLayer(W, H, o.title, Math.round(W * 0.062), H * 0.09, false) : null;
+  var cueLayers = cues.map(function (cue) {
+    return {
+      start: cue.start,
+      end: cue.end,
+      layer: buildTextLayer(W, H, cue.text, Math.round(W * 0.056), H * 0.8, true)
+    };
+  });
+
+  // 원본 비율 계산 사전 캐싱
+  var vw = v.videoWidth, vh = v.videoHeight;
+  var isFullScreenMatch = Math.abs((vw / vh) - (W / H)) < 0.02;
+  var sf = Math.min(W / vw, H / vh);
+  var fw = Math.round(vw * sf), fh = Math.round(vh * sf);
+  var fx = Math.round((W - fw) / 2), fy = Math.round((H - fh) / 2);
+
+  var bgReady = false;
+  function drawFrame(t) {
+    if (!isFullScreenMatch) {
+      if (!bgReady && v.readyState >= 2) {
+        var sc = Math.max(bg.width / vw, bg.height / vh);
+        var bw = vw * sc, bh = vh * sc;
+        bgc.drawImage(v, (bg.width - bw) / 2, (bg.height - bh) / 2, bw, bh);
+        bgReady = true;
+      }
+      g.drawImage(bg, 0, 0, W, H);
+      g.fillStyle = 'rgba(0,0,0,0.3)';
+      g.fillRect(0, 0, W, H);
+    }
+
+    // 메인 영상 복사 (비율이 9:16과 일치하면 배경 블러 없이 1회만 drawImage하여 속도 극대화)
+    g.drawImage(v, fx, fy, fw, fh);
+
+    if (titleLayer) g.drawImage(titleLayer, 0, 0);
+    for (var i = 0; i < cueLayers.length; i++) {
+      if (t >= cueLayers[i].start && t <= cueLayers[i].end) {
+        g.drawImage(cueLayers[i].layer, 0, 0);
         break;
       }
     }
   }
-  draw(0);
 
-  var stream = canvas.captureStream(30);
+  v.currentTime = 0;
+  var playP = v.play();
+  c.resume();
+
+  var stream = canvas.captureStream(FPS);
   dest.stream.getAudioTracks().forEach(function (tr) { stream.addTrack(tr); });
   var mime = pickMime();
-  var ropts = { audioBitsPerSecond: 128000, videoBitsPerSecond: W >= 1000 ? 10000000 : 6000000 };
+  var bitrate = (W >= 1000) ? (FPS >= 60 ? 14000000 : 10000000) : 5500000;
+  var ropts = { audioBitsPerSecond: 128000, videoBitsPerSecond: bitrate };
   if (mime) ropts.mimeType = mime;
   var rec = new MediaRecorder(stream, ropts);
   var chunks = [];
   rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
   var stopped = new Promise(function (res) { rec.onstop = res; });
-  rec.start();
-
-  v.currentTime = 0;
-  var playP = v.play();      // 터치 안에서 바로 재생 시작 (아이폰은 이래야 허용돼요)
-  c.resume();
+  rec.start(500);
 
   function stopNow() {
     try { v.pause(); } catch (e) {}
@@ -446,6 +552,8 @@ async function renderVideo(o) {
     throw new Error('오디오를 시작하지 못했어요. 화면을 한 번 터치한 뒤 다시 시도해 주세요.');
   }
 
+  drawFrame(0);
+
   var perf0 = performance.now();
   var audio0 = c.currentTime;
   var sources = [];
@@ -454,7 +562,7 @@ async function renderVideo(o) {
       var s = c.createBufferSource();
       s.buffer = b;
       s.connect(dest);
-      s.start(audio0 + narr.cues[i].start);
+      s.start(audio0 + narr.cues[i].speakAt);
       sources.push(s);
     });
   }
@@ -466,10 +574,14 @@ async function renderVideo(o) {
 
   return new Promise(function (resolve) {
     var done = false;
+    var rafId = null;
+    var lastStatusPct = -1;
+
     function end(aborted) {
       if (done) return;
       done = true;
       document.removeEventListener('visibilitychange', onVis);
+      if (rafId) cancelAnimationFrame(rafId);
       sources.forEach(function (s) { try { s.stop(); } catch (e) {} });
       if (wl) { try { wl.release(); } catch (e) {} }
       stopNow();
@@ -477,18 +589,39 @@ async function renderVideo(o) {
         resolve(aborted ? null : new Blob(chunks, { type: rec.mimeType || mime || 'video/mp4' }));
       });
     }
+
     function onVis() { if (document.hidden) end(true); }
     document.addEventListener('visibilitychange', onVis);
 
-    function tick() {
+    var frameInterval = 1000 / FPS;
+    var lastFrameTime = performance.now();
+
+    function loop(now) {
       if (done) return;
-      var t = (performance.now() - perf0) / 1000;
-      draw(t);
-      setStatus('영상 만드는 중... ' + Math.min(99, Math.floor(t / total * 100)) + '%\n(화면을 켜둔 채 이 화면에 머물러 주세요)');
-      if (t >= total) { end(false); return; }
-      requestAnimationFrame(tick);
+      rafId = requestAnimationFrame(loop);
+
+      var elapsed = now - lastFrameTime;
+      if (elapsed < frameInterval * 0.85) return;
+      lastFrameTime = now - (elapsed % frameInterval);
+
+      var wall = (now - perf0) / 1000;
+      var t = (!v.paused && !v.ended && v.currentTime > 0) ? Math.max(wall, v.currentTime) : wall;
+
+      drawFrame(t);
+
+      var pct = Math.min(99, Math.floor(t / total * 100));
+      if (pct !== lastStatusPct) {
+        lastStatusPct = pct;
+        setProgress(pct);
+        setStatus('영상 인코딩 중... ' + pct + '%\n(화면을 켜둔 채 잠시만 기다려 주세요)');
+      }
+
+      if (t >= total || (v.ended && (!o.useTts || !narr || t >= narr.end))) {
+        end(false);
+      }
     }
-    requestAnimationFrame(tick);
+
+    rafId = requestAnimationFrame(loop);
   });
 }
 
@@ -496,37 +629,45 @@ $('btnMake').onclick = function () {
   if (busy) return;
   if (!videoEl || !videoEl.videoWidth) { setStatus('먼저 영상을 선택해 주세요.'); return; }
   if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) {
-    setStatus('이 아이폰에서는 영상 만들기를 지원하지 않아요. (iOS 14.3 이상이 필요해요)');
+    setStatus('이 브라우저에서는 영상 만들기를 지원하지 않아요.');
     return;
   }
   var script = $('script').value.trim();
   var title = $('title').value.trim();
   var useTts = $('useTts').checked && !!script;
   var showSub = $('showSub').checked;
-  if (!script && !title) { setStatus('읽어줄 글이나 위쪽에 띄울 글 중 하나는 적어 주세요.'); return; }
+  if (!script && !title) { setStatus('넣을 글이나 위쪽에 띄울 고정 제목 중 하나는 적어 주세요.'); return; }
   if (useTts && (!narr || narr.key !== narrKey())) {
-    setStatus('먼저 [① 음성 만들기]를 눌러 주세요. (글이나 목소리를 바꿨다면 다시 만들어야 해요)');
+    setStatus('먼저 [① 음성 만들기]를 눌러 주세요. (글이나 목소리, 시간을 바꿨다면 다시 만들어야 해요)');
     return;
   }
-  var H = $('quality').value === '1080' ? 1920 : 1280;
-  var W = H === 1920 ? 1080 : 720;
+
+  var q = $('quality').value;
+  var W = (q === '720_30') ? 720 : 1080;
+  var H = (q === '720_30') ? 1280 : 1920;
+  var fps = (q === '1080_60') ? 60 : 30;
+
   var opts = {
-    W: W, H: H, title: title, useTts: useTts, showSub: showSub,
-    sentences: splitSentences(script), origVol: parseFloat($('orig').value)
+    W: W, H: H, fps: fps, title: title, useTts: useTts, showSub: showSub,
+    cues: parseLines(script, videoEl.duration),
+    origVol: parseFloat($('orig').value)
   };
 
   busy = true; setBtns();
   $('result').hidden = true;
+  setProgress(0);
+
   var p;
-  try { p = renderVideo(opts); } catch (e) { p = Promise.reject(e); }   // 여기까지가 터치 안에서 실행돼요
+  try { p = renderVideo(opts); } catch (e) { p = Promise.reject(e); }
   p.then(function (blob) {
-    if (!blob) { setStatus('중단됐어요. 화면을 켜둔 채 이 화면에 머물러서 다시 시도해 주세요.'); return; }
-    if (blob.size < 2000) { setStatus('영상이 비어 있어요. 다시 시도해 주세요.'); return; }
+    if (!blob) { setProgress(null); setStatus('중단됐어요. 화면을 켜둔 채 이 화면에 머물러서 다시 시도해 주세요.'); return; }
+    if (blob.size < 2000) { setProgress(null); setStatus('영상이 비어 있어요. 다시 시도해 주세요.'); return; }
+    setProgress(100);
     showResult(blob);
   }).catch(function (e) {
+    setProgress(null);
     setStatus('실패: ' + e.message);
   }).then(function () {
-    $('canvas').hidden = true;
     busy = false; setBtns();
   });
 };
@@ -540,7 +681,7 @@ function showResult(blob) {
   $('dl').href = resultUrl;
   $('dl').download = 'video.' + ext;
   $('result').hidden = false;
-  setStatus('완료! 재생해서 확인한 뒤 아래 버튼으로 저장하세요.');
+  setStatus('완료! 아래에서 재생해 확인한 뒤 저장하세요.');
   $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -555,7 +696,6 @@ $('btnShare').onclick = function () {
   }
 };
 
-window.__studio = { splitSentences: splitSentences, wrapText: wrapText };
 setBtns();
 })();
 </script>
