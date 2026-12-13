@@ -31,7 +31,7 @@
     background: #2563eb; color: #fff; margin-top: 8px; font-weight: 600;
   }
   button.sub { background: #6b7280; }
-  button.accent { background: #7c3aed; }
+  button.accent { background: linear-gradient(135deg, #7c3aed, #ec4899); }
   button.big { width: 100%; padding: 15px; font-size: 17px; }
   button:disabled { opacity: .45; }
   .btns { display: flex; gap: 8px; }
@@ -46,10 +46,11 @@
     overflow: hidden;
   }
   #fontPreview span { display: inline-block; padding: 4px 12px; border-radius: 8px; transition: transform 0.25s ease; }
-  #thumbBox { margin-top: 10px; text-align: center; }
+  #thumbBox { margin-top: 12px; text-align: center; }
   #thumbImg {
-    display: block; width: 100%; max-height: 360px; object-fit: contain;
-    border-radius: 10px; background: #111; margin: 8px auto;
+    display: block; width: 100%; max-height: 440px; object-fit: contain;
+    border-radius: 12px; background: #111; margin: 8px auto;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.35);
   }
   #status { font-size: 15px; margin: 12px 0; white-space: pre-wrap; min-height: 22px; font-weight: 500; }
   #progressWrap { width: 100%; height: 8px; background: #8883; border-radius: 99px; overflow: hidden; margin: 8px 0 12px; display: none; }
@@ -65,7 +66,7 @@
   <summary>⚙️ 음성(TTS) · AI 썸네일 API 설정</summary>
   <label for="apikey">Google Cloud / Gemini API 키</label>
   <input id="apikey" type="password" autocomplete="off" placeholder="AIza...">
-  <div class="small">이 키는 이 아이폰의 브라우저에만 저장돼요. TTS 음성과 AI 썸네일 생성에 함께 쓰입니다.</div>
+  <div class="small">이 키는 이 아이폰의 브라우저에만 저장돼요. TTS 음성과 AI 썸네일 배경 생성에 함께 쓰입니다.</div>
   <button id="btnVoices" class="sub" type="button">목소리 목록 불러오기</button>
   <label for="voice">목소리</label>
   <select id="voice"><option value="">(먼저 목록을 불러오세요)</option></select>
@@ -106,8 +107,20 @@
 </div>
 
 <div class="card">
-  <label for="thumbTopic" style="margin-top:0">2. AI 썸네일 자동 생성 (주제 입력)</label>
-  <input id="thumbTopic" type="text" placeholder="예: 아이폰 18 프로맥스로 찍은 야경 브이로그, 매콤한 떡볶이 먹방">
+  <label for="thumbTopic" style="margin-top:0">2. 고퀄리티 AI 썸네일 스튜디오</label>
+  <input id="thumbTopic" type="text" placeholder="예: 도쿄 야경 맛집 투어, 아이폰 18 프로맥스 카메라 비교">
+
+  <div class="grid2">
+    <div>
+      <label for="thumbBadge">상단 포인트 배지 (선택)</label>
+      <input id="thumbBadge" type="text" placeholder="예: 충격 실화 / 꿀팁 대공개">
+    </div>
+    <div>
+      <label for="thumbMainText">썸네일 큰 글씨 (비우면 자동 요약)</label>
+      <input id="thumbMainText" type="text" placeholder="예: 이거 모르면 손해!">
+    </div>
+  </div>
+
   <div class="grid2">
     <div>
       <label for="thumbRatio">썸네일 비율</label>
@@ -118,20 +131,26 @@
       </select>
     </div>
     <div>
-      <label for="thumbMood">분위기 스타일</label>
-      <select id="thumbMood">
-        <option value="neon" selected>네온·트렌디 팝</option>
-        <option value="cinematic">시네마틱 다크</option>
-        <option value="warm">따뜻한 브이로그</option>
-        <option value="clean">깔끔한 정보·리뷰</option>
+      <label for="thumbTemplate">디자인 템플릿</label>
+      <select id="thumbTemplate">
+        <option value="editorial" selected>매거진 화보형 (세련된 그라데이션)</option>
+        <option value="impact">유튜브 빅타이포 (강렬한 옐로우 강조)</option>
+        <option value="neon">트렌디 네온 글로우 (사이버·힙)</option>
+        <option value="polaroid">감성 프레임 카드 (브이로그·일상)</option>
       </select>
     </div>
   </div>
-  <button id="btnThumb" class="accent big" type="button">✨ AI 썸네일 생성하기</button>
+
+  <div class="btns">
+    <button id="btnThumb" class="accent" type="button">✨ AI 썸네일 생성</button>
+    <button id="btnThumbFromVideo" class="sub" type="button">🎬 영상 장면으로 썸네일</button>
+  </div>
+  <div class="small">• <b>AI 썸네일 생성</b>: 주제에 맞는 고화질 AI 일러스트/화보 배경을 생성하고 디자인 타이포를 입혀요.<br>• <b>영상 장면으로 썸네일</b>: 선택한 영상의 하이라이트 장면을 배경으로 추출해 예쁘게 꾸며요.</div>
+
   <div id="thumbBox" hidden>
     <img id="thumbImg" alt="생성된 썸네일">
     <div class="check"><input id="includeThumbIntro" type="checkbox"><span>영상 앞부분(1.5초)에 썸네일 인트로로 넣기</span></div>
-    <button id="btnSaveThumb" class="sub" type="button">썸네일 이미지 저장(PNG)</button>
+    <button id="btnSaveThumb" class="sub big" type="button">썸네일 이미지 저장(PNG)</button>
   </div>
 </div>
 
@@ -377,67 +396,154 @@ function updateFontPreview() {
 });
 updateFontPreview();
 
-// ---------- AI 썸네일 생성 ----------
+function roundRect(g, x, y, w, h, r) {
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r);
+  g.arcTo(x, y, x + w, y, r);
+  g.closePath();
+}
+
+// ---------- 고퀄리티 AI 썸네일 합성 엔진 ----------
 function getThumbDimensions(ratio) {
   if (ratio === '16:9') return { w: 1280, h: 720 };
   if (ratio === '1:1') return { w: 1080, h: 1080 };
   return { w: 1080, h: 1920 };
 }
 
-function renderLocalStyledThumbnail(topic, ratio, mood) {
+function drawCoverImage(g, imgOrVideo, iw, ih, W, H) {
+  var sc = Math.max(W / iw, H / ih);
+  var dw = iw * sc;
+  var dh = ih * sc;
+  g.drawImage(imgOrVideo, (W - dw) / 2, (H - dh) / 2, dw, dh);
+}
+
+// 배경 이미지(AI 생성 이미지 또는 영상 프레임) 위에 유튜버·릴스 디자이너 스타일 타이포그래피 합성
+function composeDesignerThumbnail(bgSource, bgW, bgH, topic, badgeText, mainText, ratio, template) {
   var dim = getThumbDimensions(ratio);
+  var W = dim.w, H = dim.h;
   var c = document.createElement('canvas');
-  c.width = dim.w;
-  c.height = dim.h;
+  c.width = W;
+  c.height = H;
   var g = c.getContext('2d');
 
-  var palettes = {
-    neon: ['#0f172a', '#4c1d95', '#ec4899', '#38bdf8'],
-    cinematic: ['#090d16', '#1e293b', '#f59e0b', '#e2e8f0'],
-    warm: ['#451a03', '#b45309', '#fde047', '#fffbeb'],
-    clean: ['#0f172a', '#1d4ed8', '#22d3ee', '#ffffff']
-  };
-  var pal = palettes[mood] || palettes.neon;
+  // 1. 배경 렌더링 (AI 이미지 / 영상 프레임 / 고밀도 아트 그라데이션)
+  if (bgSource && bgW > 0 && bgH > 0) {
+    if (template === 'polaroid') {
+      // 블러 배경 + 중앙 폴라로이드 카드 프레임
+      g.save();
+      g.filter = 'blur(26px) brightness(0.65)';
+      drawCoverImage(g, bgSource, bgW, bgH, W, H);
+      g.restore();
 
-  var grad = g.createLinearGradient(0, 0, dim.w, dim.h);
-  grad.addColorStop(0, pal[0]);
-  grad.addColorStop(0.55, pal[1]);
-  grad.addColorStop(1, pal[0]);
-  g.fillStyle = grad;
-  g.fillRect(0, 0, dim.w, dim.h);
+      var cardW = Math.round(W * 0.84);
+      var cardH = Math.round(H * 0.54);
+      var cardX = Math.round((W - cardW) / 2);
+      var cardY = Math.round(H * 0.14);
+      g.save();
+      g.shadowColor = 'rgba(0,0,0,0.55)';
+      g.shadowBlur = 32;
+      g.shadowOffsetY = 14;
+      g.fillStyle = '#ffffff';
+      roundRect(g, cardX - 18, cardY - 18, cardW + 36, cardH + 36, 28);
+      g.fill();
+      g.restore();
 
-  g.globalAlpha = 0.25;
-  g.fillStyle = pal[2];
-  g.beginPath();
-  g.arc(dim.w * 0.82, dim.h * 0.22, Math.min(dim.w, dim.h) * 0.34, 0, Math.PI * 2);
-  g.fill();
+      g.save();
+      roundRect(g, cardX, cardY, cardW, cardH, 18);
+      g.clip();
+      var sc = Math.max(cardW / bgW, cardH / bgH);
+      g.drawImage(bgSource, cardX + (cardW - bgW * sc) / 2, cardY + (cardH - bgH * sc) / 2, bgW * sc, bgH * sc);
+      g.restore();
+    } else {
+      drawCoverImage(g, bgSource, bgW, bgH, W, H);
+    }
+  } else {
+    // API 키 없이 생성할 때도 세련된 매거진/스튜디오 다층 라이팅 배경 구성
+    var bgGrad = g.createLinearGradient(0, 0, W, H);
+    if (template === 'impact') {
+      bgGrad.addColorStop(0, '#18181b');
+      bgGrad.addColorStop(0.5, '#27272a');
+      bgGrad.addColorStop(1, '#09090b');
+    } else if (template === 'neon') {
+      bgGrad.addColorStop(0, '#090d16');
+      bgGrad.addColorStop(0.5, '#1e1b4b');
+      bgGrad.addColorStop(1, '#311042');
+    } else if (template === 'polaroid') {
+      bgGrad.addColorStop(0, '#431407');
+      bgGrad.addColorStop(0.5, '#7c2d12');
+      bgGrad.addColorStop(1, '#1c1917');
+    } else {
+      bgGrad.addColorStop(0, '#0f172a');
+      bgGrad.addColorStop(0.5, '#1e293b');
+      bgGrad.addColorStop(1, '#020617');
+    }
+    g.fillStyle = bgGrad;
+    g.fillRect(0, 0, W, H);
 
-  g.fillStyle = pal[3];
-  g.beginPath();
-  g.arc(dim.w * 0.18, dim.h * 0.78, Math.min(dim.w, dim.h) * 0.28, 0, Math.PI * 2);
-  g.fill();
-  g.globalAlpha = 1;
+    // 스튜디오 스포트라이트 글로우
+    var rad = g.createRadialGradient(W * 0.5, H * 0.36, 20, W * 0.5, H * 0.36, Math.max(W, H) * 0.65);
+    if (template === 'impact') {
+      rad.addColorStop(0, 'rgba(250, 204, 21, 0.28)');
+    } else if (template === 'neon') {
+      rad.addColorStop(0, 'rgba(236, 72, 153, 0.34)');
+    } else if (template === 'polaroid') {
+      rad.addColorStop(0, 'rgba(251, 146, 60, 0.32)');
+    } else {
+      rad.addColorStop(0, 'rgba(56, 189, 248, 0.28)');
+    }
+    rad.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = rad;
+    g.fillRect(0, 0, W, H);
 
-  var badgeW = Math.min(dim.w * 0.56, 460);
-  var badgeH = Math.round(dim.h * 0.048);
-  var badgeX = (dim.w - badgeW) / 2;
-  var badgeY = dim.h * 0.24;
-  g.fillStyle = pal[2];
-  g.fillRect(badgeX, badgeY, badgeW, badgeH);
-  g.fillStyle = '#090d16';
-  g.font = '800 ' + Math.round(badgeH * 0.55) + 'px "Noto Sans KR", sans-serif';
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.fillText('AI PICK · HIGHLIGHT', dim.w / 2, badgeY + badgeH / 2);
+    // 미세한 그리드 패턴으로 디자인 밀도 추가
+    g.strokeStyle = 'rgba(255,255,255,0.05)';
+    g.lineWidth = 2;
+    var step = Math.round(W / 12);
+    for (var gx = step; gx < W; gx += step) {
+      g.beginPath(); g.moveTo(gx, 0); g.lineTo(gx, H); g.stroke();
+    }
+    for (var gy = step; gy < H; gy += step) {
+      g.beginPath(); g.moveTo(0, gy); g.lineTo(W, gy); g.stroke();
+    }
+  }
 
-  var titleSize = Math.round(Math.min(dim.w, dim.h) * 0.082);
-  var fontStr = makeFontStr(titleSize, $('fontFamily').value);
+  // 2. 가독성을 위한 시네마틱 하단 비네트 오버레이 (글씨가 묻히지 않게 처리)
+  if (template !== 'polaroid' || !bgSource) {
+    var vig = g.createLinearGradient(0, H * 0.32, 0, H);
+    vig.addColorStop(0, 'rgba(0,0,0,0)');
+    vig.addColorStop(0.55, 'rgba(0,0,0,0.58)');
+    vig.addColorStop(1, 'rgba(0,0,0,0.9)');
+    g.fillStyle = vig;
+    g.fillRect(0, 0, W, H);
+  }
+
+  // 3. 텍스트 문구 결정
+  var headline = (mainText || topic).trim();
+  if (headline.length > 26 && !mainText) {
+    headline = headline.slice(0, 25) + '…';
+  }
+  var badge = (badgeText || '').trim();
+  if (!badge) {
+    if (template === 'impact') badge = 'MUST WATCH';
+    else if (template === 'neon') badge = 'TRENDING NOW';
+    else if (template === 'polaroid') badge = 'DAILY LOG';
+    else badge = 'HIGHLIGHT';
+  }
+
+  // 4. 메인 헤드라인 줄바꿈 계산
+  var baseSize = ratio === '16:9' ? Math.round(H * 0.115) : Math.round(W * 0.096);
+  var ff = $('fontFamily').value;
+  var fontStr = makeFontStr(baseSize, ff);
   g.font = fontStr;
-  var words = topic.split(/\s+/);
+  var maxTextW = W * 0.84;
+  var words = headline.split(/\s+/);
   var lines = [], cur = '';
   for (var i = 0; i < words.length; i++) {
     var test = cur ? (cur + ' ' + words[i]) : words[i];
-    if (g.measureText(test).width > dim.w * 0.82 && cur) {
+    if (g.measureText(test).width > maxTextW && cur) {
       lines.push(cur);
       cur = words[i];
     } else {
@@ -446,88 +552,237 @@ function renderLocalStyledThumbnail(topic, ratio, mood) {
   }
   if (cur) lines.push(cur);
 
-  var lh = titleSize * 1.28;
-  var startY = dim.h * 0.48 - ((lines.length - 1) * lh) / 2;
+  var lh = baseSize * 1.24;
+  var blockBottomY = (template === 'polaroid' && bgSource) ? H * 0.88 : (ratio === '16:9' ? H * 0.84 : H * 0.82);
+  var firstLineY = blockBottomY - (lines.length - 1) * lh;
+
+  // 5. 상단 포인트 배지 그리기
+  var badgeFontSize = Math.round(baseSize * 0.38);
+  g.font = '800 ' + badgeFontSize + 'px "Noto Sans KR", sans-serif';
+  var bw = g.measureText(badge).width + badgeFontSize * 1.6;
+  var bh = badgeFontSize * 1.85;
+  var bx = (W - bw) / 2;
+  var by = firstLineY - baseSize * 0.85 - bh;
+
+  g.save();
+  if (template === 'impact') {
+    g.fillStyle = '#facc15';
+  } else if (template === 'neon') {
+    g.fillStyle = '#ec4899';
+    g.shadowColor = '#ec4899';
+    g.shadowBlur = 18;
+  } else if (template === 'polaroid') {
+    g.fillStyle = '#fb923c';
+  } else {
+    g.fillStyle = '#38bdf8';
+  }
+  roundRect(g, bx, by, bw, bh, bh / 2);
+  g.fill();
+  g.restore();
+
+  g.fillStyle = (template === 'impact' || template === 'editorial') ? '#09090b' : '#ffffff';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText(badge, W / 2, by + bh / 2 + 1);
+
+  // 6. 메인 헤드라인 렌더링 (두꺼운 외곽선 + 입체 그림자 + 하이라이트 컬러)
+  g.font = fontStr;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
   g.lineJoin = 'round';
-  g.lineWidth = Math.max(6, Math.round(titleSize / 5));
-  g.strokeStyle = 'rgba(0,0,0,0.88)';
-  g.fillStyle = '#ffffff';
+  g.lineWidth = Math.max(8, Math.round(baseSize * 0.16));
+
   lines.forEach(function (ln, idx) {
-    var y = startY + idx * lh;
-    g.strokeText(ln, dim.w / 2, y);
-    g.fillText(ln, dim.w / 2, y);
+    var y = firstLineY + idx * lh;
+    g.save();
+    g.shadowColor = 'rgba(0, 0, 0, 0.85)';
+    g.shadowBlur = 18;
+    g.shadowOffsetY = 8;
+    g.strokeStyle = '#09090b';
+    g.strokeText(ln, W / 2, y);
+    g.restore();
+
+    if (template === 'impact' && idx === lines.length - 1) {
+      g.fillStyle = '#fde047';
+    } else if (template === 'neon' && idx === 0) {
+      g.fillStyle = '#67e8f9';
+    } else {
+      g.fillStyle = '#ffffff';
+    }
+    g.fillText(ln, W / 2, y);
   });
+
+  // 7. 네온/에디토리얼 테두리 포인트
+  if (template === 'neon') {
+    g.strokeStyle = 'rgba(103, 232, 249, 0.45)';
+    g.lineWidth = 10;
+    g.strokeRect(18, 18, W - 36, H - 36);
+  }
 
   return c.toDataURL('image/png');
 }
 
-function generateGeminiThumbnail(key, topic, ratio, mood) {
-  var prompt = 'Create a high-impact, eye-catching short-form social media thumbnail background and visual composition about: "' + topic + '". Mood: ' + mood + '. Aspect ratio: ' + ratio + '. Bold visual focal point, clean composition with room for title text, high contrast, no watermarks.';
-  var url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp-image-generation:generateContent?key=' + encodeURIComponent(key);
-  return fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: { responseModalities: ['IMAGE', 'TEXT'] }
-    })
-  }).then(function (r) {
-    return r.json().catch(function () { return {}; }).then(function (j) {
-      if (!r.ok) throw new Error((j.error && j.error.message) || ('이미지 생성 실패 (' + r.status + ')'));
+// 최신 Gemini 이미지 생성 모델 호출 (고화질 비주얼 배경 생성)
+async function fetchAiBackgroundImage(key, topic, ratio, template) {
+  var moodDesc = {
+    editorial: 'sleek modern magazine photography, dramatic studio rim lighting, shallow depth of field, ultra clean aesthetic',
+    impact: 'high-energy YouTube creator style background, vibrant contrast, dynamic lighting, dramatic composition',
+    neon: 'trendy cyberpunk neon aesthetic, glowing magenta and cyan bokeh lights, modern stylish dark atmosphere',
+    polaroid: 'warm aesthetic Korean lifestyle photography, golden hour sunlight, cozy film grain mood'
+  }[template] || 'aesthetic modern photography, dramatic lighting';
+
+  var prompt = 'A visually stunning, high-resolution background photograph/artwork representing: "' + topic + '". Style: ' + moodDesc + '. Composition rule: keep the lower third slightly darker and uncluttered so bold headline text can be placed clearly over it. Strictly NO text, NO letters, NO numbers, NO watermarks in the image.';
+
+  // 1순위: gemini-2.5-flash-image (최신 네이티브 이미지 생성 모델)
+  var models = ['gemini-2.5-flash-image', 'gemini-2.0-flash-preview-image-generation'];
+  var lastErr = null;
+
+  for (var m = 0; m < models.length; m++) {
+    try {
+      var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + models[m] + ':generateContent?key=' + encodeURIComponent(key);
+      var res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseModalities: ['IMAGE'],
+            imageConfig: { aspectRatio: ratio }
+          }
+        })
+      });
+      var j = await res.json().catch(function () { return {}; });
+      if (!res.ok) {
+        lastErr = new Error((j.error && j.error.message) || ('HTTP ' + res.status));
+        continue;
+      }
       var parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
       for (var i = 0; i < parts.length; i++) {
         if (parts[i].inlineData && parts[i].inlineData.data) {
           var mime = parts[i].inlineData.mimeType || 'image/png';
-          return 'data:' + mime + ';base64,' + parts[i].inlineData.data;
+          var img = new Image();
+          img.src = 'data:' + mime + ';base64,' + parts[i].inlineData.data;
+          await new Promise(function (resolve, reject) {
+            img.onload = resolve;
+            img.onerror = function () { reject(new Error('생성된 이미지 디코딩 실패')); };
+          });
+          return img;
         }
       }
-      throw new Error('이미지 데이터를 받지 못했어요.');
-    });
-  });
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  throw lastErr || new Error('이미지 모델을 호출하지 못했어요.');
+}
+
+async function applyThumbnailResult(dataUrl, statusMsg) {
+  thumbDataUrl = dataUrl;
+  $('thumbImg').src = dataUrl;
+  $('thumbBox').hidden = false;
+  var img = new Image();
+  img.src = dataUrl;
+  await new Promise(function (res) { img.onload = res; img.onerror = res; });
+  thumbImgEl = img;
+  setStatus(statusMsg);
 }
 
 $('btnThumb').onclick = async function () {
   if (busy) return;
   var topic = $('thumbTopic').value.trim();
-  if (!topic) { setStatus('AI 썸네일을 만들 주제를 먼저 적어 주세요.'); return; }
+  if (!topic) { setStatus('썸네일 주제를 먼저 적어 주세요.'); return; }
   var ratio = $('thumbRatio').value;
-  var mood = $('thumbMood').value;
+  var template = $('thumbTemplate').value;
+  var badgeText = $('thumbBadge').value;
+  var mainText = $('thumbMainText').value;
   var key = $('apikey').value.trim();
 
   busy = true; setBtns();
   $('btnThumb').disabled = true;
-  setStatus('주제에 맞춰 썸네일을 생성하는 중...');
+  $('btnThumbFromVideo').disabled = true;
+  setStatus('AI가 주제에 어울리는 고화질 배경과 디자인 타이포를 만드는 중...');
 
   try {
     if (document.fonts && document.fonts.ready) {
       await document.fonts.ready;
     }
-    var dataUrl;
+    var bgImg = null;
+    var msg = '';
     if (key) {
       try {
-        dataUrl = await generateGeminiThumbnail(key, topic, ratio, mood);
-        setStatus('AI 이미지 생성 모델로 썸네일을 만들었어요!');
+        bgImg = await fetchAiBackgroundImage(key, topic, ratio, template);
+        msg = '✨ AI 고화질 배경 + 디자이너 타이포 썸네일이 완성됐어요!';
       } catch (apiErr) {
-        dataUrl = renderLocalStyledThumbnail(topic, ratio, mood);
-        setStatus('AI 그래픽 스타일로 썸네일을 만들었어요. (API 안내: ' + apiErr.message + ')');
+        msg = '디자이너 썸네일을 완성했어요. (AI 배경 생성 안내: ' + apiErr.message + ')';
       }
     } else {
-      dataUrl = renderLocalStyledThumbnail(topic, ratio, mood);
-      setStatus('주제에 맞춘 썸네일을 만들었어요! (API 키를 넣으면 AI 실사/아트 생성도 지원해요)');
+      msg = '디자이너 타이포 썸네일을 완성했어요! (설정에서 API 키를 넣으면 AI 실사·아트 배경까지 자동 합성돼요)';
     }
 
-    thumbDataUrl = dataUrl;
-    $('thumbImg').src = dataUrl;
-    $('thumbBox').hidden = false;
-    var img = new Image();
-    img.src = dataUrl;
-    await new Promise(function (res) { img.onload = res; img.onerror = res; });
-    thumbImgEl = img;
+    var finalUrl = composeDesignerThumbnail(
+      bgImg,
+      bgImg ? bgImg.naturalWidth : 0,
+      bgImg ? bgImg.naturalHeight : 0,
+      topic, badgeText, mainText, ratio, template
+    );
+    await applyThumbnailResult(finalUrl, msg);
   } catch (e) {
     setStatus('썸네일 생성 실패: ' + e.message);
   } finally {
     busy = false;
     $('btnThumb').disabled = false;
+    $('btnThumbFromVideo').disabled = false;
+    setBtns();
+  }
+};
+
+// 선택한 영상의 하이라이트 프레임(약 25% 지점)을 캡처해 썸네일 배경으로 합성
+$('btnThumbFromVideo').onclick = async function () {
+  if (busy) return;
+  if (!videoEl || !videoEl.videoWidth) {
+    setStatus('먼저 [1. 영상 선택]에서 영상을 불러와 주세요.');
+    return;
+  }
+  var topic = $('thumbTopic').value.trim() || $('title').value.trim() || '오늘의 하이라이트';
+  var ratio = $('thumbRatio').value;
+  var template = $('thumbTemplate').value;
+  var badgeText = $('thumbBadge').value;
+  var mainText = $('thumbMainText').value;
+
+  busy = true; setBtns();
+  $('btnThumb').disabled = true;
+  $('btnThumbFromVideo').disabled = true;
+  setStatus('영상의 하이라이트 장면을 추출해 썸네일을 디자인하는 중...');
+
+  try {
+    if (document.fonts && document.fonts.ready) {
+      await document.fonts.ready;
+    }
+    var targetTime = Math.min(Math.max(0.5, videoEl.duration * 0.25), Math.max(0.1, videoEl.duration - 0.1));
+    await new Promise(function (resolve) {
+      var done = false;
+      function finish() {
+        if (done) return;
+        done = true;
+        videoEl.removeEventListener('seeked', finish);
+        resolve();
+      }
+      videoEl.addEventListener('seeked', finish);
+      videoEl.currentTime = targetTime;
+      setTimeout(finish, 1200);
+    });
+
+    var finalUrl = composeDesignerThumbnail(
+      videoEl, videoEl.videoWidth, videoEl.videoHeight,
+      topic, badgeText, mainText, ratio, template
+    );
+    await applyThumbnailResult(finalUrl, '🎬 영상의 실제 장면을 배경으로 한 썸네일이 완성됐어요!');
+  } catch (e) {
+    setStatus('영상 장면 썸네일 실패: ' + e.message);
+  } finally {
+    busy = false;
+    $('btnThumb').disabled = false;
+    $('btnThumbFromVideo').disabled = false;
     setBtns();
   }
 };
@@ -786,16 +1041,6 @@ function wrapText(g, text, fontStr, maxW) {
   return out;
 }
 
-function roundRect(g, x, y, w, h, r) {
-  g.beginPath();
-  g.moveTo(x + r, y);
-  g.arcTo(x + w, y, x + w, y + h, r);
-  g.arcTo(x + w, y + h, x, y + h, r);
-  g.arcTo(x, y + h, x, y, r);
-  g.arcTo(x, y, x + w, y, r);
-  g.closePath();
-}
-
 function buildTextLayer(W, H, text, size, y, bottomAnchored, fontFamily, subStyle) {
   var layer = document.createElement('canvas');
   layer.width = W;
@@ -865,7 +1110,6 @@ function getAnimTransform(elapsedSinceStart, animType) {
     var s = 1.18 - 0.18 * p;
     return { scale: s, alpha: Math.min(1, p * 2) };
   }
-  // bounce: 0.22초 동안 통통 튀며 안착
   var d = 0.22;
   if (elapsedSinceStart >= d) return { scale: 1, alpha: 1 };
   var t = elapsedSinceStart / d;
