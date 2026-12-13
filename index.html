@@ -6,35 +6,51 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="영상 스튜디오">
 <title>영상 스튜디오 Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Gamja+Flower&family=Gothic+A1:wght@700;900&family=Gowun+Dodum&family=Jua&family=Nanum+Myeongjo:wght@700;800&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@700;900&family=Sunflower:wght@700&display=swap" rel="stylesheet">
 <style>
   :root { color-scheme: light dark; }
   * { box-sizing: border-box; }
   body {
     margin: 0 auto; max-width: 640px;
     padding: 16px; padding-top: max(16px, env(safe-area-inset-top)); padding-bottom: max(32px, env(safe-area-inset-bottom));
-    font-family: -apple-system, "Apple SD Gothic Neo", sans-serif; line-height: 1.4;
+    font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; line-height: 1.4;
   }
   h1 { font-size: 20px; margin: 4px 0 12px; }
   .card { border: 1px solid #8884; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
   summary { font-size: 16px; font-weight: 600; }
-  label { display: block; font-size: 14px; margin: 12px 0 4px; opacity: .8; }
+  label { display: block; font-size: 14px; margin: 12px 0 4px; opacity: .82; }
   input[type=text], input[type=password], input[type=number], textarea, select {
     width: 100%; font-size: 16px; padding: 10px; border-radius: 8px;
     border: 1px solid #8886; background: transparent; color: inherit;
   }
-  textarea { min-height: 145px; }
+  textarea { min-height: 130px; }
   button {
     font-size: 16px; padding: 12px 14px; border-radius: 10px; border: 0;
     background: #2563eb; color: #fff; margin-top: 8px; font-weight: 600;
   }
   button.sub { background: #6b7280; }
+  button.accent { background: #7c3aed; }
   button.big { width: 100%; padding: 15px; font-size: 17px; }
   button:disabled { opacity: .45; }
   .btns { display: flex; gap: 8px; }
   .btns button { flex: 1; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .check { display: flex; align-items: center; gap: 8px; margin: 10px 0; font-size: 16px; }
   .check input { width: 22px; height: 22px; }
   .small { font-size: 13px; opacity: .75; margin-top: 6px; }
+  #fontPreview {
+    margin-top: 10px; padding: 14px 10px; border-radius: 10px;
+    background: #18181b; text-align: center; font-size: 22px; line-height: 1.35;
+    overflow: hidden;
+  }
+  #fontPreview span { display: inline-block; padding: 4px 12px; border-radius: 8px; transition: transform 0.25s ease; }
+  #thumbBox { margin-top: 10px; text-align: center; }
+  #thumbImg {
+    display: block; width: 100%; max-height: 360px; object-fit: contain;
+    border-radius: 10px; background: #111; margin: 8px auto;
+  }
   #status { font-size: 15px; margin: 12px 0; white-space: pre-wrap; min-height: 22px; font-weight: 500; }
   #progressWrap { width: 100%; height: 8px; background: #8883; border-radius: 99px; overflow: hidden; margin: 8px 0 12px; display: none; }
   #progressBar { width: 0%; height: 100%; background: #2563eb; transition: width 0.15s linear; }
@@ -46,18 +62,40 @@
 <h1>영상 음성·글자 스튜디오 Pro</h1>
 
 <details class="card" id="settings">
-  <summary>⚙️ 음성 설정 (처음 한 번만)</summary>
-  <label for="apikey">Google Cloud API 키</label>
+  <summary>⚙️ 음성(TTS) · AI 썸네일 API 설정</summary>
+  <label for="apikey">Google Cloud / Gemini API 키</label>
   <input id="apikey" type="password" autocomplete="off" placeholder="AIza...">
-  <div class="small">이 키는 이 아이폰의 브라우저에만 저장돼요. 키가 없으면 음성 없이 글자 자막만 쓸 수 있어요.</div>
+  <div class="small">이 키는 이 아이폰의 브라우저에만 저장돼요. TTS 음성과 AI 썸네일 생성에 함께 쓰입니다.</div>
   <button id="btnVoices" class="sub" type="button">목소리 목록 불러오기</button>
   <label for="voice">목소리</label>
   <select id="voice"><option value="">(먼저 목록을 불러오세요)</option></select>
-  <label for="rate">속도</label>
-  <select id="rate">
-    <option value="0.85">느리게</option>
-    <option value="1" selected>보통</option>
-    <option value="1.15">빠르게</option>
+
+  <div class="grid2">
+    <div>
+      <label for="rate">말하기 속도</label>
+      <select id="rate">
+        <option value="0.88">차분하게 (0.88x)</option>
+        <option value="1" selected>보통 (1.0x)</option>
+        <option value="1.15">릴스·쇼츠 텐션 (1.15x)</option>
+        <option value="1.28">빠른 틱톡 컷 (1.28x)</option>
+      </select>
+    </div>
+    <div>
+      <label for="pitch">음성 톤 (음높이)</label>
+      <select id="pitch">
+        <option value="-3">묵직·낮은 톤 (-3)</option>
+        <option value="0" selected>기본 톤 (0)</option>
+        <option value="2">밝고 경쾌한 톤 (+2)</option>
+        <option value="4">하이텐션 크리에이터 (+4)</option>
+      </select>
+    </div>
+  </div>
+
+  <label for="voiceGap">문장 사이 호흡 간격 (초)</label>
+  <select id="voiceGap">
+    <option value="0.08">초밀착 숏폼 (0.08초)</option>
+    <option value="0.2" selected>자연스러운 간격 (0.20초)</option>
+    <option value="0.45">여유 있는 호흡 (0.45초)</option>
   </select>
 </details>
 
@@ -68,26 +106,127 @@
 </div>
 
 <div class="card">
-  <label for="script" style="margin-top:0">2. 넣을 글 (원하는 순간을 앞에 적으세요)</label>
+  <label for="thumbTopic" style="margin-top:0">2. AI 썸네일 자동 생성 (주제 입력)</label>
+  <input id="thumbTopic" type="text" placeholder="예: 아이폰 18 프로맥스로 찍은 야경 브이로그, 매콤한 떡볶이 먹방">
+  <div class="grid2">
+    <div>
+      <label for="thumbRatio">썸네일 비율</label>
+      <select id="thumbRatio">
+        <option value="9:16" selected>9:16 (쇼츠·릴스·틱톡)</option>
+        <option value="16:9">16:9 (유튜브 가로 썸네일)</option>
+        <option value="1:1">1:1 (인스타 피드 정사각)</option>
+      </select>
+    </div>
+    <div>
+      <label for="thumbMood">분위기 스타일</label>
+      <select id="thumbMood">
+        <option value="neon" selected>네온·트렌디 팝</option>
+        <option value="cinematic">시네마틱 다크</option>
+        <option value="warm">따뜻한 브이로그</option>
+        <option value="clean">깔끔한 정보·리뷰</option>
+      </select>
+    </div>
+  </div>
+  <button id="btnThumb" class="accent big" type="button">✨ AI 썸네일 생성하기</button>
+  <div id="thumbBox" hidden>
+    <img id="thumbImg" alt="생성된 썸네일">
+    <div class="check"><input id="includeThumbIntro" type="checkbox"><span>영상 앞부분(1.5초)에 썸네일 인트로로 넣기</span></div>
+    <button id="btnSaveThumb" class="sub" type="button">썸네일 이미지 저장(PNG)</button>
+  </div>
+</div>
+
+<div class="card">
+  <label for="script" style="margin-top:0">3. 넣을 글 (원하는 순간을 앞에 적으세요)</label>
   <textarea id="script" placeholder="예시:
-0:02 영상이 시작되고 첫 문장이 나와요
-0:05-0:08 딱 5초부터 8초까지만 보여줄 글
-0:10 여기서 다음 포인트로 넘어가요"></textarea>
+0:00 이거 모르면 손해! 릴스 자막 세팅법
+0:03-0:06 딱 3초부터 6초까지만 훅 치고 나오는 문장
+0:07 마지막 반전 포인트까지 한 번에"></textarea>
   <div class="small">
     • <b>0:05 글</b> 또는 <b>5초 글</b>: 해당 시점부터 표시<br>
     • <b>0:05-0:09 글</b> 또는 <b>5~9초 글</b>: 지정한 구간만 표시<br>
     • 시간 없이 줄만 적으면 영상 길이에 맞춰 순서대로 자동 배치돼요.
   </div>
   <label for="subDelay">시간 표시가 없는 일반 글의 첫 시작 지연(초)</label>
-  <input id="subDelay" type="number" min="0" max="60" step="0.5" value="0.5">
+  <input id="subDelay" type="number" min="0" max="60" step="0.5" value="0.3">
   <label for="title">화면 위쪽에 계속 띄울 고정 제목 (선택)</label>
   <input id="title" type="text">
 </div>
 
 <div class="card">
-  <label style="margin-top:0">3. 출력 설정 (iPhone Pro Max 최적화)</label>
+  <label style="margin-top:0">4. 릴스·쇼츠·틱톡 폰트 · 모션 · 자막 스타일</label>
+  <label for="fontFamily">글꼴 (폰트 10종)</label>
+  <select id="fontFamily">
+    <option value='"Black Han Sans", sans-serif' selected>임팩트 제목체 (검은고딕 · 쇼츠/릴스 1순위)</option>
+    <option value='"Do Hyeon", sans-serif'>강한 타이틀체 (배민 도현체 · 틱톡 인기)</option>
+    <option value='"Noto Sans KR", "Apple SD Gothic Neo", sans-serif'>깔끔 고딕 (Noto Sans 굵은체)</option>
+    <option value='"Jua", sans-serif'>둥글둥글 귀염체 (배민 주아체)</option>
+    <option value='"Sunflower", sans-serif'>트렌디 둥근체 (해바라기)</option>
+    <option value='"Gamja Flower", cursive'>낙서·일상 손글씨 (감자꽃)</option>
+    <option value='"Gowun Dodum", sans-serif'>부드러운 감성 고딕 (고운돋움)</option>
+    <option value='"Gothic A1", sans-serif'>모던 스튜디오 고딕 (Gothic A1)</option>
+    <option value='"Nanum Myeongjo", serif'>감성 명조체 (나눔명조)</option>
+    <option value='"Nanum Pen Script", cursive'>손글씨 캘리체 (나눔손글씨 펜)</option>
+  </select>
+
+  <div class="grid2">
+    <div>
+      <label for="subAnim">자막 등장 모션</label>
+      <select id="subAnim">
+        <option value="bounce" selected>팝업 바운스 (릴스·틱톡 통통)</option>
+        <option value="snap">스냅 줌인 (쇼츠 훅 등장)</option>
+        <option value="fade">부드러운 페이드</option>
+        <option value="none">고정 (무모션 · 최고속)</option>
+      </select>
+    </div>
+    <div>
+      <label for="videoEffect">영상 효과 (이펙트)</label>
+      <select id="videoEffect">
+        <option value="none" selected>효과 없음 (프레임 최우선 · 무랙)</option>
+        <option value="kenburns">부드러운 줌인 (서서히 확대)</option>
+        <option value="pulse">리듬 줌 펄스 (쇼츠·릴스 텐션)</option>
+        <option value="cinema">시네마틱 레터박스 + 비네트</option>
+        <option value="vivid">선명한 색감 부스트 (대비·채도 강조)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <label for="fontSize">글자 크기</label>
+      <select id="fontSize">
+        <option value="0.046">작게</option>
+        <option value="0.06" selected>보통 (숏폼 추천)</option>
+        <option value="0.074">크게 (강조)</option>
+        <option value="0.088">아주 크게 (임팩트)</option>
+      </select>
+    </div>
+    <div>
+      <label for="subPos">자막 위치</label>
+      <select id="subPos">
+        <option value="0.78" selected>하단 안전영역 (릴스·쇼츠 추천)</option>
+        <option value="0.52">정중앙</option>
+        <option value="0.24">상단</option>
+      </select>
+    </div>
+  </div>
+
+  <label for="subStyle">자막 색상 및 숏폼 강조 스타일</label>
+  <select id="subStyle">
+    <option value="white_stroke" selected>흰 글씨 + 검은 테두리 (기본)</option>
+    <option value="yellow_stroke">노란 강조 글씨 + 검은 테두리 (쇼츠 인기)</option>
+    <option value="yellow_box">검은 글씨 + 노란 하이라이트 박스</option>
+    <option value="white_box">흰 글씨 + 반투명 검은 배경 박스</option>
+    <option value="neon_cyan">시안 네온 글로우 (틱톡·테크)</option>
+    <option value="red_alert">강렬한 레드 포인트 (반전·주의)</option>
+  </select>
+
+  <div id="fontPreview"><span id="fontPreviewText">릴스·쇼츠 자막 스타일 미리보기!</span></div>
+</div>
+
+<div class="card">
+  <label style="margin-top:0">5. 출력 설정 (iPhone Pro Max 최적화)</label>
   <div class="check"><input id="useTts" type="checkbox"><span>글을 음성(TTS)으로 읽기</span></div>
-  <div class="check"><input id="showSub" type="checkbox" checked><span>글을 화면 아래에 자막으로 띄우기</span></div>
+  <div class="check"><input id="showSub" type="checkbox" checked><span>글을 화면에 자막으로 띄우기</span></div>
   <label for="quality">화질 및 프레임</label>
   <select id="quality">
     <option value="1080_30" selected>1080p 30fps (FHD 고화질 · 랙 없이 가장 안정적)</option>
@@ -117,14 +256,18 @@
   <a id="dl" class="small" download="video.mp4">파일로 내려받기</a>
 </div>
 
-<div class="small">영상을 만드는 동안에는 <b>화면을 켜둔 채</b> 이 화면에 머물러 주세요. (오프스크린 GPU 가속으로 렌더링 중 화면 미리보기를 생략해 프레임을 최대로 방어합니다.)</div>
+<div class="small">영상을 만드는 동안에는 <b>화면을 켜둔 채</b> 이 화면에 머물러 주세요.</div>
 
 <script>
 (function () {
 'use strict';
 
 var $ = function (id) { return document.getElementById(id); };
-var GAP = 0.2;
+
+function getGap() {
+  var v = parseFloat($('voiceGap').value);
+  return isFinite(v) && v >= 0 ? v : 0.2;
+}
 
 function lsGet(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
 function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -136,6 +279,8 @@ var narr = null;
 var busy = false;
 var resultBlob = null;
 var resultUrl = null;
+var thumbDataUrl = null;
+var thumbImgEl = null;
 
 function setStatus(t) { $('status').textContent = t; }
 function setProgress(pct) {
@@ -159,6 +304,243 @@ function getCtx() {
   return ctx;
 }
 
+function isThinFont(family) {
+  return /Black Han Sans|Do Hyeon|Jua|Sunflower|Gamja Flower|Nanum Pen Script/.test(family);
+}
+
+function makeFontStr(size, family) {
+  var weight = isThinFont(family) ? '400' : '800';
+  return weight + ' ' + size + 'px ' + family;
+}
+
+// ---------- 스타일 · 폰트 · 모션 프리뷰 ----------
+$('fontFamily').value = lsGet('gfont', $('fontFamily').value);
+$('fontSize').value = lsGet('gfsize', '0.06');
+$('subPos').value = lsGet('gsubpos', '0.78');
+$('subStyle').value = lsGet('gsubstyle', 'white_stroke');
+$('subAnim').value = lsGet('gsubanim', 'bounce');
+$('videoEffect').value = lsGet('geffect', 'none');
+$('pitch').value = lsGet('gpitch', '0');
+$('voiceGap').value = lsGet('ggap', '0.2');
+
+function updateFontPreview() {
+  var ff = $('fontFamily').value;
+  var st = $('subStyle').value;
+  var anim = $('subAnim').value;
+  var sz = parseFloat($('fontSize').value) || 0.06;
+
+  lsSet('gfont', ff);
+  lsSet('gfsize', String(sz));
+  lsSet('gsubpos', $('subPos').value);
+  lsSet('gsubstyle', st);
+  lsSet('gsubanim', anim);
+  lsSet('geffect', $('videoEffect').value);
+  lsSet('gpitch', $('pitch').value);
+  lsSet('ggap', $('voiceGap').value);
+
+  var span = $('fontPreviewText');
+  span.style.fontFamily = ff;
+  span.style.fontWeight = isThinFont(ff) ? '400' : '800';
+  span.style.fontSize = Math.round(sz * 360) + 'px';
+
+  if (st === 'white_box') {
+    span.style.color = '#ffffff';
+    span.style.background = 'rgba(0,0,0,0.78)';
+    span.style.textShadow = 'none';
+  } else if (st === 'yellow_stroke') {
+    span.style.color = '#fde047';
+    span.style.background = 'transparent';
+    span.style.textShadow = '-1.5px -1.5px 0 #000, 1.5px -1.5px 0 #000, -1.5px 1.5px 0 #000, 1.5px 1.5px 0 #000';
+  } else if (st === 'yellow_box') {
+    span.style.color = '#111827';
+    span.style.background = '#facc15';
+    span.style.textShadow = 'none';
+  } else if (st === 'neon_cyan') {
+    span.style.color = '#67e8f9';
+    span.style.background = 'rgba(8, 47, 73, 0.72)';
+    span.style.textShadow = '0 0 10px rgba(34, 211, 238, 0.9)';
+  } else if (st === 'red_alert') {
+    span.style.color = '#ffffff';
+    span.style.background = 'rgba(220, 38, 38, 0.9)';
+    span.style.textShadow = '0 2px 6px rgba(0,0,0,0.6)';
+  } else {
+    span.style.color = '#ffffff';
+    span.style.background = 'transparent';
+    span.style.textShadow = '-1.5px -1.5px 0 #000, 1.5px -1.5px 0 #000, -1.5px 1.5px 0 #000, 1.5px 1.5px 0 #000';
+  }
+
+  span.style.transform = anim === 'bounce' ? 'scale(1.04)' : (anim === 'snap' ? 'scale(1.02)' : 'scale(1)');
+}
+
+['fontFamily', 'fontSize', 'subPos', 'subStyle', 'subAnim', 'videoEffect', 'pitch', 'voiceGap'].forEach(function (id) {
+  $(id).addEventListener('change', updateFontPreview);
+});
+updateFontPreview();
+
+// ---------- AI 썸네일 생성 ----------
+function getThumbDimensions(ratio) {
+  if (ratio === '16:9') return { w: 1280, h: 720 };
+  if (ratio === '1:1') return { w: 1080, h: 1080 };
+  return { w: 1080, h: 1920 };
+}
+
+function renderLocalStyledThumbnail(topic, ratio, mood) {
+  var dim = getThumbDimensions(ratio);
+  var c = document.createElement('canvas');
+  c.width = dim.w;
+  c.height = dim.h;
+  var g = c.getContext('2d');
+
+  var palettes = {
+    neon: ['#0f172a', '#4c1d95', '#ec4899', '#38bdf8'],
+    cinematic: ['#090d16', '#1e293b', '#f59e0b', '#e2e8f0'],
+    warm: ['#451a03', '#b45309', '#fde047', '#fffbeb'],
+    clean: ['#0f172a', '#1d4ed8', '#22d3ee', '#ffffff']
+  };
+  var pal = palettes[mood] || palettes.neon;
+
+  var grad = g.createLinearGradient(0, 0, dim.w, dim.h);
+  grad.addColorStop(0, pal[0]);
+  grad.addColorStop(0.55, pal[1]);
+  grad.addColorStop(1, pal[0]);
+  g.fillStyle = grad;
+  g.fillRect(0, 0, dim.w, dim.h);
+
+  g.globalAlpha = 0.25;
+  g.fillStyle = pal[2];
+  g.beginPath();
+  g.arc(dim.w * 0.82, dim.h * 0.22, Math.min(dim.w, dim.h) * 0.34, 0, Math.PI * 2);
+  g.fill();
+
+  g.fillStyle = pal[3];
+  g.beginPath();
+  g.arc(dim.w * 0.18, dim.h * 0.78, Math.min(dim.w, dim.h) * 0.28, 0, Math.PI * 2);
+  g.fill();
+  g.globalAlpha = 1;
+
+  var badgeW = Math.min(dim.w * 0.56, 460);
+  var badgeH = Math.round(dim.h * 0.048);
+  var badgeX = (dim.w - badgeW) / 2;
+  var badgeY = dim.h * 0.24;
+  g.fillStyle = pal[2];
+  g.fillRect(badgeX, badgeY, badgeW, badgeH);
+  g.fillStyle = '#090d16';
+  g.font = '800 ' + Math.round(badgeH * 0.55) + 'px "Noto Sans KR", sans-serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText('AI PICK · HIGHLIGHT', dim.w / 2, badgeY + badgeH / 2);
+
+  var titleSize = Math.round(Math.min(dim.w, dim.h) * 0.082);
+  var fontStr = makeFontStr(titleSize, $('fontFamily').value);
+  g.font = fontStr;
+  var words = topic.split(/\s+/);
+  var lines = [], cur = '';
+  for (var i = 0; i < words.length; i++) {
+    var test = cur ? (cur + ' ' + words[i]) : words[i];
+    if (g.measureText(test).width > dim.w * 0.82 && cur) {
+      lines.push(cur);
+      cur = words[i];
+    } else {
+      cur = test;
+    }
+  }
+  if (cur) lines.push(cur);
+
+  var lh = titleSize * 1.28;
+  var startY = dim.h * 0.48 - ((lines.length - 1) * lh) / 2;
+  g.lineJoin = 'round';
+  g.lineWidth = Math.max(6, Math.round(titleSize / 5));
+  g.strokeStyle = 'rgba(0,0,0,0.88)';
+  g.fillStyle = '#ffffff';
+  lines.forEach(function (ln, idx) {
+    var y = startY + idx * lh;
+    g.strokeText(ln, dim.w / 2, y);
+    g.fillText(ln, dim.w / 2, y);
+  });
+
+  return c.toDataURL('image/png');
+}
+
+function generateGeminiThumbnail(key, topic, ratio, mood) {
+  var prompt = 'Create a high-impact, eye-catching short-form social media thumbnail background and visual composition about: "' + topic + '". Mood: ' + mood + '. Aspect ratio: ' + ratio + '. Bold visual focal point, clean composition with room for title text, high contrast, no watermarks.';
+  var url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp-image-generation:generateContent?key=' + encodeURIComponent(key);
+  return fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: { responseModalities: ['IMAGE', 'TEXT'] }
+    })
+  }).then(function (r) {
+    return r.json().catch(function () { return {}; }).then(function (j) {
+      if (!r.ok) throw new Error((j.error && j.error.message) || ('이미지 생성 실패 (' + r.status + ')'));
+      var parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
+      for (var i = 0; i < parts.length; i++) {
+        if (parts[i].inlineData && parts[i].inlineData.data) {
+          var mime = parts[i].inlineData.mimeType || 'image/png';
+          return 'data:' + mime + ';base64,' + parts[i].inlineData.data;
+        }
+      }
+      throw new Error('이미지 데이터를 받지 못했어요.');
+    });
+  });
+}
+
+$('btnThumb').onclick = async function () {
+  if (busy) return;
+  var topic = $('thumbTopic').value.trim();
+  if (!topic) { setStatus('AI 썸네일을 만들 주제를 먼저 적어 주세요.'); return; }
+  var ratio = $('thumbRatio').value;
+  var mood = $('thumbMood').value;
+  var key = $('apikey').value.trim();
+
+  busy = true; setBtns();
+  $('btnThumb').disabled = true;
+  setStatus('주제에 맞춰 썸네일을 생성하는 중...');
+
+  try {
+    if (document.fonts && document.fonts.ready) {
+      await document.fonts.ready;
+    }
+    var dataUrl;
+    if (key) {
+      try {
+        dataUrl = await generateGeminiThumbnail(key, topic, ratio, mood);
+        setStatus('AI 이미지 생성 모델로 썸네일을 만들었어요!');
+      } catch (apiErr) {
+        dataUrl = renderLocalStyledThumbnail(topic, ratio, mood);
+        setStatus('AI 그래픽 스타일로 썸네일을 만들었어요. (API 안내: ' + apiErr.message + ')');
+      }
+    } else {
+      dataUrl = renderLocalStyledThumbnail(topic, ratio, mood);
+      setStatus('주제에 맞춘 썸네일을 만들었어요! (API 키를 넣으면 AI 실사/아트 생성도 지원해요)');
+    }
+
+    thumbDataUrl = dataUrl;
+    $('thumbImg').src = dataUrl;
+    $('thumbBox').hidden = false;
+    var img = new Image();
+    img.src = dataUrl;
+    await new Promise(function (res) { img.onload = res; img.onerror = res; });
+    thumbImgEl = img;
+  } catch (e) {
+    setStatus('썸네일 생성 실패: ' + e.message);
+  } finally {
+    busy = false;
+    $('btnThumb').disabled = false;
+    setBtns();
+  }
+};
+
+$('btnSaveThumb').onclick = function () {
+  if (!thumbDataUrl) return;
+  var a = document.createElement('a');
+  a.href = thumbDataUrl;
+  a.download = 'thumbnail.png';
+  a.click();
+};
+
+// ---------- 시간 파싱 & 자막/TTS ----------
 function parseTimeToken(tok) {
   if (!tok) return null;
   var s = tok.trim().replace(/초$/i, '');
@@ -169,6 +551,7 @@ function parseTimeToken(tok) {
 }
 
 function parseLines(text, duration) {
+  var gap = getGap();
   var rawLines = text.split(/\n+/).map(function (l) { return l.trim(); }).filter(Boolean);
   var items = [];
 
@@ -205,14 +588,14 @@ function parseLines(text, duration) {
     var step = available / autoItems.length;
     autoItems.forEach(function (item, idx) {
       item.start = delay + idx * step;
-      item.end = Math.min(dur, item.start + Math.max(1.2, step - GAP));
+      item.end = Math.min(dur, item.start + Math.max(1.0, step - gap));
     });
   }
 
   var timedItems = items.filter(function (x) { return x.hasTime && !x.fixedEnd; }).sort(function (a, b) { return a.start - b.start; });
   timedItems.forEach(function (item, idx) {
-    var nextStart = (idx + 1 < timedItems.length) ? timedItems[idx + 1].start - GAP : item.start + 3.0;
-    item.end = Math.max(item.start + 1.0, Math.min(dur, nextStart));
+    var nextStart = (idx + 1 < timedItems.length) ? timedItems[idx + 1].start - gap : item.start + 2.5;
+    item.end = Math.max(item.start + 0.8, Math.min(dur, nextStart));
   });
 
   return items.filter(function (x) { return x.text; }).sort(function (a, b) { return a.start - b.start; });
@@ -223,6 +606,8 @@ function narrKey() {
     $('script').value,
     $('voice').value,
     $('rate').value,
+    $('pitch').value,
+    $('voiceGap').value,
     $('subDelay').value,
     videoEl ? videoEl.duration : 0
   ]);
@@ -288,14 +673,14 @@ function loadVoices() {
 $('btnVoices').onclick = loadVoices;
 if ($('apikey').value) loadVoices();
 
-function ttsBuffer(text, voice, rate, key) {
+function ttsBuffer(text, voice, rate, pitch, key) {
   return gFetch('https://texttospeech.googleapis.com/v1/text:synthesize?key=' + encodeURIComponent(key), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       input: { text: text },
       voice: { languageCode: 'ko-KR', name: voice },
-      audioConfig: { audioEncoding: 'MP3', speakingRate: rate }
+      audioConfig: { audioEncoding: 'MP3', speakingRate: rate, pitch: pitch }
     })
   }).then(function (j) {
     var bin = atob(j.audioContent);
@@ -310,6 +695,8 @@ $('btnTts').onclick = function () {
   var key = $('apikey').value.trim();
   var voice = $('voice').value;
   var rate = parseFloat($('rate').value) || 1;
+  var pitch = parseFloat($('pitch').value) || 0;
+  var gap = getGap();
   var parsed = parseLines($('script').value, videoEl ? videoEl.duration : 0);
   if (!key) { $('settings').open = true; setStatus('음성 설정에서 Google Cloud API 키를 입력해 주세요.'); return; }
   if (!voice) { $('settings').open = true; setStatus('음성 설정에서 [목소리 목록 불러오기]를 눌러 목소리를 골라 주세요.'); return; }
@@ -323,7 +710,7 @@ $('btnTts').onclick = function () {
   parsed.forEach(function (item, i) {
     chain = chain.then(function () {
       setStatus('음성을 만드는 중... (' + (i + 1) + '/' + parsed.length + ')');
-      return ttsBuffer(item.text, voice, rate, key).then(function (b) { buffers.push(b); });
+      return ttsBuffer(item.text, voice, rate, pitch, key).then(function (b) { buffers.push(b); });
     });
   });
   chain.then(function () {
@@ -335,7 +722,7 @@ $('btnTts').onclick = function () {
       var st = (item.start !== null) ? Math.max(cursor, item.start) : cursor;
       var en = Math.max(st + b.duration, item.end || 0);
       cues.push({ start: st, end: en, speakAt: st, text: item.text });
-      cursor = en + GAP;
+      cursor = en + gap;
       if (en > maxEnd) maxEnd = en;
     });
     narr = { key: narrKey(), buffers: buffers, cues: cues, end: maxEnd };
@@ -375,7 +762,7 @@ $('file').onchange = function () {
   v.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:16px;height:16px;opacity:0;pointer-events:none';
   v.onloadedmetadata = function () {
     $('finfo').textContent = f.name + ' · ' + v.videoWidth + 'x' + v.videoHeight + ' · ' + v.duration.toFixed(1) + '초';
-    setStatus('영상을 불러왔어요. 글을 적고 옵션을 고르세요.');
+    setStatus('영상을 불러왔어요. 썸네일·글·모션을 고르고 영상을 만들어 보세요.');
   };
   v.onerror = function () { $('finfo').textContent = ''; setStatus('이 영상을 열 수 없어요. 다른 영상으로 시도해 주세요.'); };
   document.body.appendChild(v);
@@ -384,10 +771,8 @@ $('file').onchange = function () {
   $('result').hidden = true;
 };
 
-function fontOf(size) { return '700 ' + size + 'px "Apple SD Gothic Neo", -apple-system, sans-serif'; }
-
-function wrapText(g, text, size, maxW) {
-  g.font = fontOf(size);
+function wrapText(g, text, fontStr, maxW) {
+  g.font = fontStr;
   var out = [], cur = '';
   for (var ch of text) {
     if (cur && g.measureText(cur + ch).width > maxW) {
@@ -401,32 +786,111 @@ function wrapText(g, text, size, maxW) {
   return out;
 }
 
-// 자막 텍스트를 오프스크린 캔버스(투명 PNG 레이어)로 미리 1번만 렌더링해 매 프레임 재계산 제거
-function buildTextLayer(W, H, text, size, y, bottomAnchored) {
+function roundRect(g, x, y, w, h, r) {
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r);
+  g.arcTo(x, y, x + w, y, r);
+  g.closePath();
+}
+
+function buildTextLayer(W, H, text, size, y, bottomAnchored, fontFamily, subStyle) {
   var layer = document.createElement('canvas');
   layer.width = W;
   layer.height = H;
   var g = layer.getContext('2d');
-  var lines = wrapText(g, text, size, W * 0.88);
-  var lh = size * 1.32;
-  g.font = fontOf(size);
+  var fontStr = makeFontStr(size, fontFamily);
+  var lines = wrapText(g, text, fontStr, W * 0.84);
+  var lh = size * 1.35;
+  g.font = fontStr;
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   g.lineJoin = 'round';
-  g.lineWidth = Math.max(4, Math.round(size / 4.8));
-  g.strokeStyle = 'rgba(0,0,0,0.92)';
-  g.fillStyle = '#ffffff';
+
   var startY = bottomAnchored ? y - (lines.length - 1) * lh : y;
+
   lines.forEach(function (ln, i) {
-    g.strokeText(ln, W / 2, startY + i * lh);
-    g.fillText(ln, W / 2, startY + i * lh);
+    var cy = startY + i * lh;
+    if (subStyle === 'white_box' || subStyle === 'yellow_box' || subStyle === 'neon_cyan' || subStyle === 'red_alert') {
+      var tw = g.measureText(ln).width;
+      var padX = Math.round(size * 0.44);
+      var padY = Math.round(size * 0.24);
+      var boxW = tw + padX * 2;
+      var boxH = size + padY * 2;
+
+      if (subStyle === 'yellow_box') {
+        g.fillStyle = 'rgba(250, 204, 21, 0.96)';
+      } else if (subStyle === 'neon_cyan') {
+        g.fillStyle = 'rgba(8, 47, 73, 0.78)';
+      } else if (subStyle === 'red_alert') {
+        g.fillStyle = 'rgba(220, 38, 38, 0.92)';
+      } else {
+        g.fillStyle = 'rgba(0, 0, 0, 0.74)';
+      }
+
+      roundRect(g, (W - boxW) / 2, cy - boxH / 2, boxW, boxH, Math.round(size * 0.25));
+      g.fill();
+
+      if (subStyle === 'yellow_box') {
+        g.fillStyle = '#111827';
+      } else if (subStyle === 'neon_cyan') {
+        g.fillStyle = '#67e8f9';
+      } else {
+        g.fillStyle = '#ffffff';
+      }
+      g.fillText(ln, W / 2, cy);
+    } else {
+      g.lineWidth = Math.max(4, Math.round(size / 4.5));
+      g.strokeStyle = 'rgba(0,0,0,0.94)';
+      g.fillStyle = (subStyle === 'yellow_stroke') ? '#fde047' : '#ffffff';
+      g.strokeText(ln, W / 2, cy);
+      g.fillText(ln, W / 2, cy);
+    }
   });
+  return layer;
+}
+
+function getAnimTransform(elapsedSinceStart, animType) {
+  if (animType === 'none' || elapsedSinceStart < 0) {
+    return { scale: 1, alpha: 1 };
+  }
+  if (animType === 'fade') {
+    var a = Math.min(1, elapsedSinceStart / 0.18);
+    return { scale: 1, alpha: a };
+  }
+  if (animType === 'snap') {
+    var p = Math.min(1, elapsedSinceStart / 0.14);
+    var s = 1.18 - 0.18 * p;
+    return { scale: s, alpha: Math.min(1, p * 2) };
+  }
+  // bounce: 0.22초 동안 통통 튀며 안착
+  var d = 0.22;
+  if (elapsedSinceStart >= d) return { scale: 1, alpha: 1 };
+  var t = elapsedSinceStart / d;
+  var bounceScale = t < 0.6
+    ? 0.78 + (1.12 - 0.78) * (t / 0.6)
+    : 1.12 - (1.12 - 1.0) * ((t - 0.6) / 0.4);
+  return { scale: bounceScale, alpha: Math.min(1, t * 3) };
+}
+
+function buildIntroLayer(W, H, img) {
+  var layer = document.createElement('canvas');
+  layer.width = W;
+  layer.height = H;
+  var g = layer.getContext('2d');
+  g.fillStyle = '#000000';
+  g.fillRect(0, 0, W, H);
+  var sc = Math.min(W / img.width, H / img.height);
+  var dw = Math.round(img.width * sc);
+  var dh = Math.round(img.height * sc);
+  g.drawImage(img, Math.round((W - dw) / 2), Math.round((H - dh) / 2), dw, dh);
   return layer;
 }
 
 function pickMime() {
   if (!window.MediaRecorder) return null;
-  // iPhone Pro Max 하드웨어 H.264 High Profile 인코더 우선 선택
   var list = [
     'video/mp4;codecs=avc1.640028,mp4a.40.2',
     'video/mp4;codecs=avc1.4D4028,mp4a.40.2',
@@ -443,11 +907,14 @@ function pickMime() {
 }
 
 async function renderVideo(o) {
+  if (document.fonts && document.fonts.ready) {
+    try { await document.fonts.ready; } catch (e) {}
+  }
+
   var c = getCtx();
   var v = videoEl;
   var W = o.W, H = o.H, FPS = o.fps;
 
-  // 화면 밖에 오프스크린 캔버스 생성 (Safari 화면 리페인트 부하 제거)
   var canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
@@ -466,26 +933,32 @@ async function renderVideo(o) {
   v._node.connect(gain);
   gain.connect(dest);
 
+  var introDur = (o.includeThumbIntro && thumbImgEl) ? 1.5 : 0;
+  var introLayer = introDur > 0 ? buildIntroLayer(W, H, thumbImgEl) : null;
+
   var cues = [];
-  var total = v.duration;
+  var total = v.duration + introDur;
   if (o.useTts && narr) {
     if (o.showSub) cues = narr.cues;
-    total = Math.max(v.duration, narr.end);
+    total = Math.max(v.duration, narr.end) + introDur;
   } else if (o.showSub && o.cues.length) {
     cues = o.cues;
   }
 
-  // 자막 & 제목 레이어 사전 렌더링 (렌더링 루프 중 텍스트 연산 0%)
-  var titleLayer = o.title ? buildTextLayer(W, H, o.title, Math.round(W * 0.062), H * 0.09, false) : null;
+  var subPx = Math.round(W * o.fontSizeRatio);
+  var subY = H * o.subPosRatio;
+  var titleLayer = o.title
+    ? buildTextLayer(W, H, o.title, Math.round(W * 0.062), H * 0.09, false, o.fontFamily, 'white_stroke')
+    : null;
+
   var cueLayers = cues.map(function (cue) {
     return {
-      start: cue.start,
-      end: cue.end,
-      layer: buildTextLayer(W, H, cue.text, Math.round(W * 0.056), H * 0.8, true)
+      start: cue.start + introDur,
+      end: cue.end + introDur,
+      layer: buildTextLayer(W, H, cue.text, subPx, subY, o.subPosRatio >= 0.7, o.fontFamily, o.subStyle)
     };
   });
 
-  // 원본 비율 계산 사전 캐싱
   var vw = v.videoWidth, vh = v.videoHeight;
   var isFullScreenMatch = Math.abs((vw / vh) - (W / H)) < 0.02;
   var sf = Math.min(W / vw, H / vh);
@@ -494,6 +967,11 @@ async function renderVideo(o) {
 
   var bgReady = false;
   function drawFrame(t) {
+    if (introLayer && t < introDur) {
+      g.drawImage(introLayer, 0, 0);
+      return;
+    }
+
     if (!isFullScreenMatch) {
       if (!bgReady && v.readyState >= 2) {
         var sc = Math.max(bg.width / vw, bg.height / vh);
@@ -506,13 +984,49 @@ async function renderVideo(o) {
       g.fillRect(0, 0, W, H);
     }
 
-    // 메인 영상 복사 (비율이 9:16과 일치하면 배경 블러 없이 1회만 drawImage하여 속도 극대화)
-    g.drawImage(v, fx, fy, fw, fh);
+    var scale = 1;
+    if (o.videoEffect === 'kenburns') {
+      scale = 1 + Math.min(0.12, (t - introDur) * 0.015);
+    } else if (o.videoEffect === 'pulse') {
+      scale = 1 + 0.03 * Math.abs(Math.sin(t * Math.PI * 2));
+    }
+
+    if (scale !== 1) {
+      var dw = Math.round(fw * scale);
+      var dh = Math.round(fh * scale);
+      g.drawImage(v, Math.round((W - dw) / 2), Math.round((H - dh) / 2), dw, dh);
+    } else {
+      g.drawImage(v, fx, fy, fw, fh);
+    }
+
+    if (o.videoEffect === 'vivid') {
+      g.fillStyle = 'rgba(255, 220, 150, 0.05)';
+      g.fillRect(0, 0, W, H);
+    } else if (o.videoEffect === 'cinema') {
+      var barH = Math.round(H * 0.11);
+      g.fillStyle = '#000000';
+      g.fillRect(0, 0, W, barH);
+      g.fillRect(0, H - barH, W, barH);
+    }
 
     if (titleLayer) g.drawImage(titleLayer, 0, 0);
+
     for (var i = 0; i < cueLayers.length; i++) {
-      if (t >= cueLayers[i].start && t <= cueLayers[i].end) {
-        g.drawImage(cueLayers[i].layer, 0, 0);
+      var cl = cueLayers[i];
+      if (t >= cl.start && t <= cl.end) {
+        var tr = getAnimTransform(t - cl.start, o.subAnim);
+        if (tr.scale === 1 && tr.alpha === 1) {
+          g.drawImage(cl.layer, 0, 0);
+        } else {
+          g.save();
+          g.globalAlpha = tr.alpha;
+          var anchorY = subY;
+          g.translate(W / 2, anchorY);
+          g.scale(tr.scale, tr.scale);
+          g.translate(-W / 2, -anchorY);
+          g.drawImage(cl.layer, 0, 0);
+          g.restore();
+        }
         break;
       }
     }
@@ -562,7 +1076,7 @@ async function renderVideo(o) {
       var s = c.createBufferSource();
       s.buffer = b;
       s.connect(dest);
-      s.start(audio0 + narr.cues[i].speakAt);
+      s.start(audio0 + introDur + narr.cues[i].speakAt);
       sources.push(s);
     });
   }
@@ -605,7 +1119,9 @@ async function renderVideo(o) {
       lastFrameTime = now - (elapsed % frameInterval);
 
       var wall = (now - perf0) / 1000;
-      var t = (!v.paused && !v.ended && v.currentTime > 0) ? Math.max(wall, v.currentTime) : wall;
+      var t = (!v.paused && !v.ended && v.currentTime > 0)
+        ? Math.max(wall, v.currentTime + introDur)
+        : wall;
 
       drawFrame(t);
 
@@ -616,7 +1132,7 @@ async function renderVideo(o) {
         setStatus('영상 인코딩 중... ' + pct + '%\n(화면을 켜둔 채 잠시만 기다려 주세요)');
       }
 
-      if (t >= total || (v.ended && (!o.useTts || !narr || t >= narr.end))) {
+      if (t >= total || (v.ended && (!o.useTts || !narr || t >= narr.end + introDur))) {
         end(false);
       }
     }
@@ -634,11 +1150,15 @@ $('btnMake').onclick = function () {
   }
   var script = $('script').value.trim();
   var title = $('title').value.trim();
+  var includeIntro = $('includeThumbIntro').checked && !!thumbImgEl;
   var useTts = $('useTts').checked && !!script;
   var showSub = $('showSub').checked;
-  if (!script && !title) { setStatus('넣을 글이나 위쪽에 띄울 고정 제목 중 하나는 적어 주세요.'); return; }
+  if (!script && !title && !includeIntro) {
+    setStatus('넣을 글, 고정 제목, 또는 썸네일 인트로 중 하나는 선택해 주세요.');
+    return;
+  }
   if (useTts && (!narr || narr.key !== narrKey())) {
-    setStatus('먼저 [① 음성 만들기]를 눌러 주세요. (글이나 목소리, 시간을 바꿨다면 다시 만들어야 해요)');
+    setStatus('먼저 [① 음성 만들기]를 눌러 주세요. (글이나 목소리, 속도·톤·시간을 바꿨다면 다시 만들어야 해요)');
     return;
   }
 
@@ -649,8 +1169,15 @@ $('btnMake').onclick = function () {
 
   var opts = {
     W: W, H: H, fps: fps, title: title, useTts: useTts, showSub: showSub,
+    includeThumbIntro: includeIntro,
     cues: parseLines(script, videoEl.duration),
-    origVol: parseFloat($('orig').value)
+    origVol: parseFloat($('orig').value),
+    fontFamily: $('fontFamily').value,
+    fontSizeRatio: parseFloat($('fontSize').value) || 0.06,
+    subPosRatio: parseFloat($('subPos').value) || 0.78,
+    subStyle: $('subStyle').value,
+    subAnim: $('subAnim').value,
+    videoEffect: $('videoEffect').value
   };
 
   busy = true; setBtns();
