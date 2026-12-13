@@ -8,7 +8,7 @@
 <title>영상 스튜디오 Pro</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Gamja+Flower&family=Gothic+A1:wght@700;900&family=Gowun+Dodum&family=Jua&family=Nanum+Myeongjo:wght@700;800&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@700;900&family=Sunflower:wght@700&display=swap" rel="stylesheet">
+<link id="gfontsLink" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Gamja+Flower&family=Gothic+A1:wght@700;900&family=Gowun+Dodum&family=Jua&family=Nanum+Myeongjo:wght@700;800&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@700;900&family=Sunflower:wght@700&display=swap" rel="stylesheet">
 <style>
   :root { color-scheme: light dark; }
   * { box-sizing: border-box; }
@@ -20,14 +20,15 @@
   h1 { font-size: 20px; margin: 4px 0 12px; }
   .card { border: 1px solid #8884; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
   summary { font-size: 16px; font-weight: 600; }
-  label { display: block; font-size: 14px; margin: 12px 0 4px; opacity: .82; }
+  label { display: block; font-size: 14px; margin: 12px 0 4px; opacity: .85; }
   input[type=text], input[type=password], input[type=number], textarea, select {
     width: 100%; font-size: 16px; padding: 10px; border-radius: 8px;
     border: 1px solid #8886; background: transparent; color: inherit;
   }
-  textarea { min-height: 115px; }
+  input[type=range] { width: 100%; margin: 6px 0 2px; accent-color: #2563eb; }
+  textarea { min-height: 120px; }
   button {
-    font-size: 16px; padding: 12px 14px; border-radius: 10px; border: 0;
+    font-size: 15px; padding: 11px 12px; border-radius: 10px; border: 0;
     background: #2563eb; color: #fff; margin-top: 8px; font-weight: 600;
   }
   button.sub { background: #6b7280; }
@@ -36,23 +37,32 @@
   button.big { width: 100%; padding: 15px; font-size: 17px; }
   button:disabled { opacity: .45; }
   .btns { display: flex; gap: 8px; flex-wrap: wrap; }
-  .btns button { flex: 1; min-width: 140px; }
+  .btns button { flex: 1; min-width: 120px; }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
   .check { display: flex; align-items: center; gap: 8px; margin: 10px 0; font-size: 16px; }
   .check input { width: 22px; height: 22px; }
   .small { font-size: 13px; opacity: .75; margin-top: 6px; }
+  .sub-box {
+    border: 1px solid #8884; border-radius: 10px; padding: 10px; margin-top: 10px;
+    background: rgba(128, 128, 128, 0.06);
+  }
+  .cue-chip {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    border: 1px solid #8884; border-radius: 8px; padding: 6px 8px; margin-top: 6px; font-size: 13px;
+  }
+  .cue-chip-text { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .cut-item {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
     border: 1px solid #8884; border-radius: 8px; padding: 8px 10px; margin-top: 8px; font-size: 14px;
   }
   .cut-item button { margin-top: 0; padding: 6px 10px; font-size: 13px; background: #dc2626; }
   #fontPreview {
-    margin-top: 10px; padding: 14px 10px; border-radius: 10px;
+    margin-top: 10px; padding: 16px 10px; border-radius: 10px;
     background: #18181b; text-align: center; font-size: 22px; line-height: 1.35;
     overflow: hidden;
   }
-  #fontPreview span { display: inline-block; padding: 4px 12px; border-radius: 8px; transition: transform 0.25s ease; }
+  #fontPreview span { display: inline-block; padding: 4px 12px; border-radius: 8px; transition: transform 0.2s ease; }
   #thumbBox { margin-top: 12px; text-align: center; }
   #thumbImg {
     display: block; width: 100%; max-height: 440px; object-fit: contain;
@@ -152,7 +162,7 @@
 </div>
 
 <div class="card">
-  <label for="hashtags" style="margin-top:0">3. 해시태그 기반 릴스·쇼츠 썸네일 & 설명 생성</label>
+  <label for="hashtags" style="margin-top:0">3. 해시태그 썸네일 (자막 위치·크기 직접 조절) & 설명 생성</label>
   <input id="hashtags" type="text" placeholder="예: #아이폰18프로맥스 #야경브이로그 #릴스추천 #쇼츠">
 
   <div class="grid2">
@@ -173,6 +183,18 @@
         <option value="polaroid">감성 프레임 카드 (브이로그·클립)</option>
       </select>
     </div>
+  </div>
+
+  <div class="sub-box">
+    <div class="small" style="margin-top:0"><b>🎯 썸네일 자막 위치 & 크기 직접 조절</b></div>
+    <label for="thumbTextX">썸네일 자막 가로 위치(X): <span id="thumbTextXVal">50%</span></label>
+    <input id="thumbTextX" type="range" min="20" max="80" step="1" value="50">
+
+    <label for="thumbTextY">썸네일 자막 세로 위치(Y): <span id="thumbTextYVal">62%</span></label>
+    <input id="thumbTextY" type="range" min="15" max="88" step="1" value="62">
+
+    <label for="thumbTextScale">썸네일 자막 크기 배율: <span id="thumbTextScaleVal">1.00x</span></label>
+    <input id="thumbTextScale" type="range" min="0.6" max="1.6" step="0.05" value="1.0">
   </div>
 
   <div class="btns">
@@ -198,11 +220,36 @@
 </div>
 
 <div class="card">
-  <label for="script" style="margin-top:0">4. 넣을 글 (원하는 순간을 앞에 적으세요)</label>
+  <label for="script" style="margin-top:0">4. 넣을 글 & 쉬운 시간 입력 도우미</label>
+
+  <div class="sub-box">
+    <div class="small" style="margin-top:0"><b>⚡ 쉬운 시간 넣기</b></div>
+    <div class="grid3">
+      <div>
+        <label for="quickStart">시작 초</label>
+        <input id="quickStart" type="number" min="0" max="3600" step="0.5" value="0">
+      </div>
+      <div>
+        <label for="quickDur">지속 초</label>
+        <input id="quickDur" type="number" min="0.5" max="60" step="0.5" value="2.5">
+      </div>
+      <div>
+        <label for="quickText">자막 문구</label>
+        <input id="quickText" type="text" placeholder="짧은 자막">
+      </div>
+    </div>
+    <div class="btns">
+      <button id="btnInsertNow" class="sub" type="button">⏱️ 현재 영상 초 꽂기</button>
+      <button id="btnAddRangeLine" class="green" type="button">➕ 구간 줄 추가</button>
+      <button id="btnAddNextLine" class="accent" type="button">⤵️ 이어서 추가</button>
+    </div>
+    <div id="cuePreviewList"></div>
+  </div>
+
   <textarea id="script" placeholder="예시:
-0:00 이거 모르면 손해! 릴스 자막 세팅법
-0:03-0:06 딱 3초부터 6초까지만 훅 치고 나오는 문장
-0:07 마지막 반전 포인트까지 한 번에"></textarea>
+0:00-0:02.5 이거 모르면 손해! 릴스 자막 세팅법
+0:02.5-0:05 딱 2.5초부터 5초까지만 훅 치고 나오는 문장
+0:05 마지막 반전 포인트까지 한 번에"></textarea>
   <div class="small">
     • <b>0:05 글</b> 또는 <b>5초 글</b>: 해당 시점부터 표시<br>
     • <b>0:05-0:09 글</b> 또는 <b>5~9초 글</b>: 지정한 구간만 표시<br>
@@ -215,8 +262,9 @@
 </div>
 
 <div class="card">
-  <label style="margin-top:0">5. 릴스·쇼츠·틱톡 폰트 · 모션 · 자막 스타일</label>
-  <label for="fontFamily">글꼴 (폰트 10종)</label>
+  <label style="margin-top:0">5. 내 폰트 추가 · 효과 20종 · 자막 크기/위치 직접 조절</label>
+
+  <label for="fontFamily">글꼴 선택 (기본 10종 + 내 추가 폰트)</label>
   <select id="fontFamily">
     <option value='"Black Han Sans", sans-serif' selected>임팩트 제목체 (검은고딕 · 쇼츠/릴스 1순위)</option>
     <option value='"Do Hyeon", sans-serif'>강한 타이틀체 (배민 도현체 · 틱톡 인기)</option>
@@ -230,6 +278,54 @@
     <option value='"Nanum Pen Script", cursive'>손글씨 캘리체 (나눔손글씨 펜)</option>
   </select>
 
+  <div class="sub-box">
+    <div class="small" style="margin-top:0"><b>🔤 내 폰트 직접 넣기 (파일 또는 Google Fonts 이름)</b></div>
+    <label for="customFontFile">폰트 파일(.ttf, .otf, .woff, .woff2) 업로드</label>
+    <input id="customFontFile" type="file" accept=".ttf,.otf,.woff,.woff2,font/*">
+
+    <label for="customGoogleFontName">또는 Google Fonts 이름 추가</label>
+    <div class="btns">
+      <input id="customGoogleFontName" type="text" placeholder="예: Gmarket Sans 또는 Bagel Fat One" style="flex:2">
+      <button id="btnAddGoogleFont" class="sub" type="button" style="flex:1">폰트 추가</button>
+    </div>
+  </div>
+
+  <label for="videoEffect">영상 효과 (이펙트 총 20종)</label>
+  <select id="videoEffect">
+    <option value="none" selected>01. 효과 없음 (프레임 최우선 · 무랙)</option>
+    <option value="kenburns">02. 부드러운 줌인 (서서히 확대)</option>
+    <option value="pulse">03. 리듬 줌 펄스 (쇼츠·릴스 텐션)</option>
+    <option value="cinema">04. 시네마틱 레터박스 + 비네트</option>
+    <option value="vivid">05. 선명한 색감 부스트 (대비·채도 강조)</option>
+    <option value="bw_film">06. 레트로 흑백 필름</option>
+    <option value="sepia_vintage">07. 빈티지 세피아</option>
+    <option value="cyber_neon">08. 사이버 네온 시프트</option>
+    <option value="golden_hour">09. 따뜻한 골든아워</option>
+    <option value="cool_blue">10. 차가운 블루 무드</option>
+    <option value="dramatic_contrast">11. 고대비 드라마틱</option>
+    <option value="pastel_soft">12. 파스텔 소프트</option>
+    <option value="camera_shake">13. 카메라 쉐이크 (박자 흔들림)</option>
+    <option value="pan_swing">14. 수평 패닝 스윙</option>
+    <option value="bounce_wave">15. 수직 바운스 웨이브</option>
+    <option value="film_grain">16. 필름 그레인 노이즈</option>
+    <option value="crt_scanline">17. 스캔라인 CRT 레트로</option>
+    <option value="vignette_focus">18. 비네트 포커스</option>
+    <option value="color_invert">19. 컬러 인버트 (반전 효과)</option>
+    <option value="high_key">20. 하이키 밝은 톤</option>
+  </select>
+
+  <div class="sub-box">
+    <div class="small" style="margin-top:0"><b>📐 자막 글자 크기 & 위치(X/Y) 직접 조절</b></div>
+    <label for="fontSizeRange">글자 크기: <span id="fontSizeVal">6.0%</span></label>
+    <input id="fontSizeRange" type="range" min="2.5" max="14.0" step="0.1" value="6.0">
+
+    <label for="subPosXRange">자막 가로 위치(X): <span id="subPosXVal">50%</span></label>
+    <input id="subPosXRange" type="range" min="15" max="85" step="1" value="50">
+
+    <label for="subPosYRange">자막 세로 위치(Y): <span id="subPosYVal">78%</span></label>
+    <input id="subPosYRange" type="range" min="10" max="90" step="1" value="78">
+  </div>
+
   <div class="grid2">
     <div>
       <label for="subAnim">자막 등장 모션</label>
@@ -241,46 +337,17 @@
       </select>
     </div>
     <div>
-      <label for="videoEffect">영상 효과 (이펙트)</label>
-      <select id="videoEffect">
-        <option value="none" selected>효과 없음 (프레임 최우선 · 무랙)</option>
-        <option value="kenburns">부드러운 줌인 (서서히 확대)</option>
-        <option value="pulse">리듬 줌 펄스 (쇼츠·릴스 텐션)</option>
-        <option value="cinema">시네마틱 레터박스 + 비네트</option>
-        <option value="vivid">선명한 색감 부스트 (대비·채도 강조)</option>
+      <label for="subStyle">자막 색상 및 숏폼 강조 스타일</label>
+      <select id="subStyle">
+        <option value="white_stroke" selected>흰 글씨 + 검은 테두리 (기본)</option>
+        <option value="yellow_stroke">노란 강조 글씨 + 검은 테두리 (쇼츠 인기)</option>
+        <option value="yellow_box">검은 글씨 + 노란 하이라이트 박스</option>
+        <option value="white_box">흰 글씨 + 반투명 검은 배경 박스</option>
+        <option value="neon_cyan">시안 네온 글로우 (틱톡·테크)</option>
+        <option value="red_alert">강렬한 레드 포인트 (반전·주의)</option>
       </select>
     </div>
   </div>
-
-  <div class="grid2">
-    <div>
-      <label for="fontSize">글자 크기</label>
-      <select id="fontSize">
-        <option value="0.046">작게</option>
-        <option value="0.06" selected>보통 (숏폼 추천)</option>
-        <option value="0.074">크게 (강조)</option>
-        <option value="0.088">아주 크게 (임팩트)</option>
-      </select>
-    </div>
-    <div>
-      <label for="subPos">자막 위치</label>
-      <select id="subPos">
-        <option value="0.78" selected>하단 안전영역 (릴스·쇼츠 추천)</option>
-        <option value="0.52">정중앙</option>
-        <option value="0.24">상단</option>
-      </select>
-    </div>
-  </div>
-
-  <label for="subStyle">자막 색상 및 숏폼 강조 스타일</label>
-  <select id="subStyle">
-    <option value="white_stroke" selected>흰 글씨 + 검은 테두리 (기본)</option>
-    <option value="yellow_stroke">노란 강조 글씨 + 검은 테두리 (쇼츠 인기)</option>
-    <option value="yellow_box">검은 글씨 + 노란 하이라이트 박스</option>
-    <option value="white_box">흰 글씨 + 반투명 검은 배경 박스</option>
-    <option value="neon_cyan">시안 네온 글로우 (틱톡·테크)</option>
-    <option value="red_alert">강렬한 레드 포인트 (반전·주의)</option>
-  </select>
 
   <div id="fontPreview"><span id="fontPreviewText">릴스·쇼츠 자막 스타일 미리보기!</span></div>
 </div>
@@ -345,10 +412,9 @@ var resultUrl = null;
 var thumbDataUrl = null;
 var thumbImgEl = null;
 
-// 내 사진 상태
 var currentPhotoImg = null;
 var currentPhotoName = '';
-var photoCuts = []; // { id, name, img, start, end, mode }
+var photoCuts = [];
 
 function setStatus(t) { $('status').textContent = t; }
 function setProgress(pct) {
@@ -378,40 +444,144 @@ function isThinFont(family) {
 
 function makeFontStr(size, family) {
   var weight = isThinFont(family) ? '400' : '800';
-  return weight + ' ' + size + 'px ' + family;
+  return weight + ' ' + Math.round(size) + 'px ' + family;
 }
 
+// ---------- 저장된 커스텀 Google Fonts 복원 ----------
+function loadSavedGoogleFonts() {
+  var savedList = [];
+  try { savedList = JSON.parse(lsGet('gcustomfonts', '[]')) || []; } catch (e) { savedList = []; }
+  savedList.forEach(function (fname) {
+    appendGoogleFontOption(fname, false);
+  });
+}
+
+function appendGoogleFontOption(fname, selectIt) {
+  var clean = (fname || '').replace(/['"]/g, '').trim();
+  if (!clean) return;
+  var cssFamily = '"' + clean + '", "Noto Sans KR", sans-serif';
+  var link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(clean.replace(/\s+/g, '+')) + ':wght@400;700;800;900&display=swap';
+  document.head.appendChild(link);
+
+  var sel = $('fontFamily');
+  var exists = false;
+  for (var i = 0; i < sel.options.length; i++) {
+    if (sel.options[i].value === cssFamily) { exists = true; break; }
+  }
+  if (!exists) {
+    var opt = document.createElement('option');
+    opt.value = cssFamily;
+    opt.textContent = '★ ' + clean + ' (추가 폰트)';
+    sel.appendChild(opt);
+  }
+  if (selectIt) {
+    sel.value = cssFamily;
+    updateFontPreview();
+  }
+}
+
+$('btnAddGoogleFont').onclick = function () {
+  var raw = $('customGoogleFontName').value.trim();
+  if (!raw) { setStatus('추가할 Google Fonts 이름을 입력해 주세요.'); return; }
+  appendGoogleFontOption(raw, true);
+  var list = [];
+  try { list = JSON.parse(lsGet('gcustomfonts', '[]')) || []; } catch (e) { list = []; }
+  if (list.indexOf(raw) === -1) {
+    list.push(raw);
+    lsSet('gcustomfonts', JSON.stringify(list));
+  }
+  $('customGoogleFontName').value = '';
+  setStatus('폰트 "' + raw + '"를 추가했어요!');
+};
+
+$('customFontFile').onchange = async function () {
+  var f = $('customFontFile').files[0];
+  if (!f) return;
+  try {
+    var arrBuf = await f.arrayBuffer();
+    var pureName = f.name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9가-힣_-]/g, '_') || 'MyCustomFont';
+    var ff = new FontFace(pureName, arrBuf);
+    await ff.load();
+    document.fonts.add(ff);
+
+    var cssVal = '"' + pureName + '", sans-serif';
+    var sel = $('fontFamily');
+    var opt = document.createElement('option');
+    opt.value = cssVal;
+    opt.textContent = '📁 ' + pureName + ' (내 폰트 파일)';
+    sel.appendChild(opt);
+    sel.value = cssVal;
+    updateFontPreview();
+    setStatus('내 폰트 파일 "' + f.name + '"을 불러와 적용했어요!');
+  } catch (e) {
+    setStatus('폰트 파일 불러오기 실패: ' + e.message);
+  }
+};
+
 // ---------- 설정 저장 & 미리보기 ----------
+loadSavedGoogleFonts();
 $('fontFamily').value = lsGet('gfont', $('fontFamily').value);
-$('fontSize').value = lsGet('gfsize', '0.06');
-$('subPos').value = lsGet('gsubpos', '0.78');
+$('fontSizeRange').value = lsGet('gfsize_pct', '6.0');
+$('subPosXRange').value = lsGet('gsubposx_pct', '50');
+$('subPosYRange').value = lsGet('gsubposy_pct', '78');
 $('subStyle').value = lsGet('gsubstyle', 'white_stroke');
 $('subAnim').value = lsGet('gsubanim', 'bounce');
 $('videoEffect').value = lsGet('geffect', 'none');
 $('pitch').value = lsGet('gpitch', '0');
 $('voiceGap').value = lsGet('ggap', '0.2');
 $('webhookUrl').value = lsGet('gwebhook', '');
+$('thumbTextX').value = lsGet('gthumbx', '50');
+$('thumbTextY').value = lsGet('gthumby', '62');
+$('thumbTextScale').value = lsGet('gthumbscale', '1.0');
+
+function getFontSizeRatio() {
+  return (parseFloat($('fontSizeRange').value) || 6.0) / 100;
+}
+function getSubPosXRatio() {
+  return (parseFloat($('subPosXRange').value) || 50) / 100;
+}
+function getSubPosYRatio() {
+  return (parseFloat($('subPosYRange').value) || 78) / 100;
+}
 
 function updateFontPreview() {
   var ff = $('fontFamily').value;
   var st = $('subStyle').value;
   var anim = $('subAnim').value;
-  var sz = parseFloat($('fontSize').value) || 0.06;
+  var szPct = parseFloat($('fontSizeRange').value) || 6.0;
+  var pxPct = parseFloat($('subPosXRange').value) || 50;
+  var pyPct = parseFloat($('subPosYRange').value) || 78;
+  var txPct = parseFloat($('thumbTextX').value) || 50;
+  var tyPct = parseFloat($('thumbTextY').value) || 62;
+  var tScale = parseFloat($('thumbTextScale').value) || 1.0;
+
+  $('fontSizeVal').textContent = szPct.toFixed(1) + '%';
+  $('subPosXVal').textContent = Math.round(pxPct) + '%';
+  $('subPosYVal').textContent = Math.round(pyPct) + '%';
+  $('thumbTextXVal').textContent = Math.round(txPct) + '%';
+  $('thumbTextYVal').textContent = Math.round(tyPct) + '%';
+  $('thumbTextScaleVal').textContent = tScale.toFixed(2) + 'x';
 
   lsSet('gfont', ff);
-  lsSet('gfsize', String(sz));
-  lsSet('gsubpos', $('subPos').value);
+  lsSet('gfsize_pct', String(szPct));
+  lsSet('gsubposx_pct', String(pxPct));
+  lsSet('gsubposy_pct', String(pyPct));
   lsSet('gsubstyle', st);
   lsSet('gsubanim', anim);
   lsSet('geffect', $('videoEffect').value);
   lsSet('gpitch', $('pitch').value);
   lsSet('ggap', $('voiceGap').value);
   lsSet('gwebhook', $('webhookUrl').value.trim());
+  lsSet('gthumbx', String(txPct));
+  lsSet('gthumby', String(tyPct));
+  lsSet('gthumbscale', String(tScale));
 
   var span = $('fontPreviewText');
   span.style.fontFamily = ff;
   span.style.fontWeight = isThinFont(ff) ? '400' : '800';
-  span.style.fontSize = Math.round(sz * 360) + 'px';
+  span.style.fontSize = Math.max(14, Math.round((szPct / 100) * 360)) + 'px';
 
   if (st === 'white_box') {
     span.style.color = '#ffffff';
@@ -442,7 +612,8 @@ function updateFontPreview() {
   span.style.transform = anim === 'bounce' ? 'scale(1.04)' : (anim === 'snap' ? 'scale(1.02)' : 'scale(1)');
 }
 
-['fontFamily', 'fontSize', 'subPos', 'subStyle', 'subAnim', 'videoEffect', 'pitch', 'voiceGap', 'webhookUrl'].forEach(function (id) {
+['fontFamily', 'fontSizeRange', 'subPosXRange', 'subPosYRange', 'subStyle', 'subAnim', 'videoEffect', 'pitch', 'voiceGap', 'webhookUrl', 'thumbTextX', 'thumbTextY', 'thumbTextScale'].forEach(function (id) {
+  $(id).addEventListener('input', updateFontPreview);
   $(id).addEventListener('change', updateFontPreview);
 });
 updateFontPreview();
@@ -456,6 +627,130 @@ function roundRect(g, x, y, w, h, r) {
   g.arcTo(x, y, x + w, y, r);
   g.closePath();
 }
+
+// ---------- 쉬운 자막 시간 입력 도우미 ----------
+function formatSecLabel(sec) {
+  var s = Math.max(0, Number(sec) || 0);
+  if (s >= 60) {
+    var m = Math.floor(s / 60);
+    var rem = (s % 60).toFixed(1).replace(/\.0$/, '');
+    return m + ':' + (parseFloat(rem) < 10 ? '0' + rem : rem);
+  }
+  return s.toFixed(1).replace(/\.0$/, '') + '초';
+}
+
+function appendScriptLine(lineText) {
+  var cur = $('script').value;
+  $('script').value = cur ? (cur.replace(/\s+$/, '') + '\n' + lineText) : lineText;
+  refreshCuePreview();
+}
+
+$('btnInsertNow').onclick = function () {
+  var t = (videoEl && isFinite(videoEl.currentTime)) ? Math.max(0, Math.round(videoEl.currentTime * 10) / 10) : (parseFloat($('quickStart').value) || 0);
+  $('quickStart').value = t;
+  var ta = $('script');
+  var token = formatSecLabel(t) + ' ';
+  var startPos = ta.selectionStart != null ? ta.selectionStart : ta.value.length;
+  var endPos = ta.selectionEnd != null ? ta.selectionEnd : ta.value.length;
+  ta.value = ta.value.slice(0, startPos) + token + ta.value.slice(endPos);
+  ta.focus();
+  refreshCuePreview();
+  setStatus('현재 시점(' + formatSecLabel(t) + ')을 자막 입력란에 넣었어요.');
+};
+
+$('btnAddRangeLine').onclick = function () {
+  var st = Math.max(0, parseFloat($('quickStart').value) || 0);
+  var dur = Math.max(0.5, parseFloat($('quickDur').value) || 2.5);
+  var txt = $('quickText').value.trim();
+  if (!txt) { setStatus('자막 문구를 먼저 적어 주세요.'); return; }
+  var en = Math.round((st + dur) * 10) / 10;
+  var line = formatSecLabel(st) + '-' + formatSecLabel(en) + ' ' + txt;
+  appendScriptLine(line);
+  $('quickStart').value = en;
+  $('quickText').value = '';
+  setStatus('추가됨: ' + line);
+};
+
+$('btnAddNextLine').onclick = function () {
+  var txt = $('quickText').value.trim();
+  if (!txt) { setStatus('자막 문구를 먼저 적어 주세요.'); return; }
+  var parsed = parseLines($('script').value, videoEl ? videoEl.duration : 0);
+  var gap = getGap();
+  var dur = Math.max(0.5, parseFloat($('quickDur').value) || 2.5);
+  var lastEnd = parsed.length ? parsed[parsed.length - 1].end : 0;
+  var st = Math.round((lastEnd + gap) * 10) / 10;
+  var en = Math.round((st + dur) * 10) / 10;
+  var line = formatSecLabel(st) + '-' + formatSecLabel(en) + ' ' + txt;
+  appendScriptLine(line);
+  $('quickStart').value = en;
+  $('quickText').value = '';
+  setStatus('이어서 추가됨: ' + line);
+};
+
+function shiftScriptSeconds(delta) {
+  var lines = $('script').value.split('\n');
+  var updated = lines.map(function (ln) {
+    var mRange = ln.match(/^\[?(\d+(?::\d+(?:\.\d+)?)?초?)\s*(?:-|~|–|—)\s*(\d+(?::\d+(?:\.\d+)?)?초?)\]?\s*[:\-]?\s*(.+)$/);
+    if (mRange) {
+      var a = parseTimeToken(mRange[1]);
+      var b = parseTimeToken(mRange[2]);
+      if (a !== null && b !== null) {
+        var na = Math.max(0, Math.round((a + delta) * 10) / 10);
+        var nb = Math.max(na + 0.5, Math.round((b + delta) * 10) / 10);
+        return formatSecLabel(na) + '-' + formatSecLabel(nb) + ' ' + mRange[3].trim();
+      }
+    }
+    var mStart = ln.match(/^\[?(\d+:\d+(?:\.\d+)?|\d+(?:\.\d+)?초)\]?\s*[:\-]?\s+(.+)$/);
+    if (mStart) {
+      var s = parseTimeToken(mStart[1]);
+      if (s !== null) {
+        var ns = Math.max(0, Math.round((s + delta) * 10) / 10);
+        return formatSecLabel(ns) + ' ' + mStart[2].trim();
+      }
+    }
+    return ln;
+  });
+  $('script').value = updated.join('\n');
+  refreshCuePreview();
+}
+
+function refreshCuePreview() {
+  var box = $('cuePreviewList');
+  if (!box) return;
+  var items = parseLines($('script').value, videoEl ? videoEl.duration : 0);
+  box.innerHTML = '';
+  if (!items.length) return;
+
+  var ctrl = document.createElement('div');
+  ctrl.className = 'btns';
+  var btnMinus = document.createElement('button');
+  btnMinus.type = 'button';
+  btnMinus.className = 'sub';
+  btnMinus.textContent = '⏪ 전체 -0.5초';
+  btnMinus.onclick = function () { shiftScriptSeconds(-0.5); };
+
+  var btnPlus = document.createElement('button');
+  btnPlus.type = 'button';
+  btnPlus.className = 'sub';
+  btnPlus.textContent = '⏩ 전체 +0.5초';
+  btnPlus.onclick = function () { shiftScriptSeconds(0.5); };
+
+  ctrl.appendChild(btnMinus);
+  ctrl.appendChild(btnPlus);
+  box.appendChild(ctrl);
+
+  items.slice(0, 8).forEach(function (it, idx) {
+    var row = document.createElement('div');
+    row.className = 'cue-chip';
+    var span = document.createElement('span');
+    span.className = 'cue-chip-text';
+    span.textContent = (idx + 1) + '. [' + formatSecLabel(it.start) + '~' + formatSecLabel(it.end) + '] ' + it.text;
+    row.appendChild(span);
+    box.appendChild(row);
+  });
+}
+
+$('script').addEventListener('input', refreshCuePreview);
 
 // ---------- 내 사진 선택 / 썸네일 적용 / 영상 컷 추가 ----------
 $('photoFile').onchange = function () {
@@ -500,14 +795,8 @@ function renderPhotoCutList() {
 }
 
 $('btnAddPhotoCut').onclick = function () {
-  if (!currentPhotoImg) {
-    setStatus('먼저 [2. 내 사진 넣기]에서 사진을 선택해 주세요.');
-    return;
-  }
-  if (photoCuts.length >= 3) {
-    setStatus('영상 중간 사진 컷은 프레임 성능 유지를 위해 최대 3장까지 추가할 수 있어요.');
-    return;
-  }
+  if (!currentPhotoImg) { setStatus('먼저 [2. 내 사진 넣기]에서 사진을 선택해 주세요.'); return; }
+  if (photoCuts.length >= 3) { setStatus('영상 중간 사진 컷은 최대 3장까지 추가할 수 있어요.'); return; }
   var st = Math.max(0, parseFloat($('photoStart').value) || 0);
   var dur = Math.max(0.5, parseFloat($('photoDur').value) || 2.5);
   var mode = $('photoMode').value;
@@ -523,12 +812,10 @@ $('btnAddPhotoCut').onclick = function () {
   setStatus('영상 ' + st + '초~' + (st + dur) + '초 구간에 사진 컷을 추가했어요!');
 };
 
-// ---------- 해시태그 파싱 & 릴스·쇼츠 썸네일 합성 ----------
+// ---------- 해시태그 파싱 & 릴스·쇼츠 썸네일 합성 (자막 X/Y/크기 직접 지정) ----------
 function parseHashtags(raw) {
   var matches = (raw || '').match(/#[가-힣A-Za-z0-9_]+/g) || [];
-  if (matches.length) {
-    return Array.from(new Set(matches));
-  }
+  if (matches.length) return Array.from(new Set(matches));
   return (raw || '')
     .split(/[\s,]+/)
     .map(function (t) { return t.replace(/^#+/, '').trim(); })
@@ -565,9 +852,9 @@ function composeShortsThumbnail(bgSource, bgW, bgH, tags, ratio, template) {
       g.restore();
 
       var cardW = Math.round(W * 0.84);
-      var cardH = Math.round(H * 0.52);
+      var cardH = Math.round(H * 0.50);
       var cardX = Math.round((W - cardW) / 2);
-      var cardY = Math.round(H * 0.14);
+      var cardY = Math.round(H * 0.12);
       g.save();
       g.shadowColor = 'rgba(0,0,0,0.55)';
       g.shadowBlur = 30;
@@ -589,21 +876,13 @@ function composeShortsThumbnail(bgSource, bgW, bgH, tags, ratio, template) {
   } else {
     var grad = g.createLinearGradient(0, 0, W, H);
     if (template === 'neon') {
-      grad.addColorStop(0, '#090d16');
-      grad.addColorStop(0.5, '#1e1b4b');
-      grad.addColorStop(1, '#3b0764');
+      grad.addColorStop(0, '#090d16'); grad.addColorStop(0.5, '#1e1b4b'); grad.addColorStop(1, '#3b0764');
     } else if (template === 'polaroid') {
-      grad.addColorStop(0, '#431407');
-      grad.addColorStop(0.5, '#9a3412');
-      grad.addColorStop(1, '#1c1917');
+      grad.addColorStop(0, '#431407'); grad.addColorStop(0.5, '#9a3412'); grad.addColorStop(1, '#1c1917');
     } else if (template === 'editorial') {
-      grad.addColorStop(0, '#0f172a');
-      grad.addColorStop(0.5, '#1e293b');
-      grad.addColorStop(1, '#020617');
+      grad.addColorStop(0, '#0f172a'); grad.addColorStop(0.5, '#1e293b'); grad.addColorStop(1, '#020617');
     } else {
-      grad.addColorStop(0, '#111827');
-      grad.addColorStop(0.5, '#1f2937');
-      grad.addColorStop(1, '#030712');
+      grad.addColorStop(0, '#111827'); grad.addColorStop(0.5, '#1f2937'); grad.addColorStop(1, '#030712');
     }
     g.fillStyle = grad;
     g.fillRect(0, 0, W, H);
@@ -616,10 +895,10 @@ function composeShortsThumbnail(bgSource, bgW, bgH, tags, ratio, template) {
   }
 
   if (template !== 'polaroid' || !bgSource) {
-    var vig = g.createLinearGradient(0, H * 0.28, 0, H);
-    vig.addColorStop(0, 'rgba(0,0,0,0)');
-    vig.addColorStop(0.55, 'rgba(0,0,0,0.62)');
-    vig.addColorStop(1, 'rgba(0,0,0,0.92)');
+    var vig = g.createLinearGradient(0, H * 0.25, 0, H);
+    vig.addColorStop(0, 'rgba(0,0,0,0.08)');
+    vig.addColorStop(0.6, 'rgba(0,0,0,0.52)');
+    vig.addColorStop(1, 'rgba(0,0,0,0.88)');
     g.fillStyle = vig;
     g.fillRect(0, 0, W, H);
   }
@@ -630,17 +909,21 @@ function composeShortsThumbnail(bgSource, bgW, bgH, tags, ratio, template) {
   if (mainHook.length > 18) mainHook = mainHook.slice(0, 17) + '…';
   var subTagsLine = safeTags.slice(0, 4).join(' ');
 
+  var tx = W * ((parseFloat($('thumbTextX').value) || 50) / 100);
+  var ty = H * ((parseFloat($('thumbTextY').value) || 62) / 100);
+  var tScale = parseFloat($('thumbTextScale').value) || 1.0;
+
   var ff = $('fontFamily').value;
-  var titleSize = ratio === '16:9' ? Math.round(H * 0.12) : Math.round(W * 0.105);
-  var fontStr = makeFontStr(titleSize, ff);
+  var baseSize = (ratio === '16:9' ? Math.round(H * 0.115) : Math.round(W * 0.10)) * tScale;
+  var fontStr = makeFontStr(baseSize, ff);
 
   var badgeText = template === 'neon' ? 'REELS · TIKTOK PICK' : 'SHORTS HOT CLIP';
-  var badgeFont = Math.round(titleSize * 0.36);
+  var badgeFont = Math.max(16, Math.round(baseSize * 0.35));
   g.font = '800 ' + badgeFont + 'px "Noto Sans KR", sans-serif';
   var bw = g.measureText(badgeText).width + badgeFont * 1.6;
   var bh = badgeFont * 1.8;
-  var bx = (W - bw) / 2;
-  var by = (template === 'polaroid' && bgSource) ? H * 0.71 : H * 0.56;
+  var bx = tx - bw / 2;
+  var by = ty - baseSize * 0.85 - bh;
 
   g.save();
   g.fillStyle = template === 'neon' ? '#ec4899' : '#facc15';
@@ -651,31 +934,30 @@ function composeShortsThumbnail(bgSource, bgW, bgH, tags, ratio, template) {
   g.fillStyle = template === 'neon' ? '#ffffff' : '#09090b';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.fillText(badgeText, W / 2, by + bh / 2 + 1);
+  g.fillText(badgeText, tx, by + bh / 2 + 1);
 
-  var ty = by + bh + titleSize * 0.72;
   g.font = fontStr;
   g.lineJoin = 'round';
-  g.lineWidth = Math.max(8, Math.round(titleSize * 0.16));
+  g.lineWidth = Math.max(6, Math.round(baseSize * 0.16));
   g.save();
   g.shadowColor = 'rgba(0,0,0,0.88)';
   g.shadowBlur = 16;
   g.shadowOffsetY = 6;
   g.strokeStyle = '#09090b';
-  g.strokeText(mainHook, W / 2, ty);
+  g.strokeText(mainHook, tx, ty);
   g.restore();
   g.fillStyle = template === 'shorts_pop' ? '#fde047' : '#ffffff';
-  g.fillText(mainHook, W / 2, ty);
+  g.fillText(mainHook, tx, ty);
 
   if (subTagsLine) {
-    var tagSize = Math.round(titleSize * 0.42);
+    var tagSize = Math.max(16, Math.round(baseSize * 0.4));
     g.font = '800 ' + tagSize + 'px "Noto Sans KR", sans-serif';
-    var sy = ty + titleSize * 0.78;
+    var sy = ty + baseSize * 0.78;
     g.lineWidth = Math.max(4, Math.round(tagSize * 0.2));
     g.strokeStyle = 'rgba(0,0,0,0.92)';
-    g.strokeText(subTagsLine, W / 2, sy);
+    g.strokeText(subTagsLine, tx, sy);
     g.fillStyle = '#67e8f9';
-    g.fillText(subTagsLine, W / 2, sy);
+    g.fillText(subTagsLine, tx, sy);
   }
 
   return c.toDataURL('image/png');
@@ -689,7 +971,7 @@ async function fetchAiBackgroundByTags(key, tags, ratio, template) {
     neon: 'trendy neon cyberpunk aesthetic, vibrant cyan and magenta lighting, modern atmosphere',
     polaroid: 'cozy aesthetic Korean lifestyle photography, warm natural light, film vibe'
   };
-  var prompt = 'Create an eye-catching vertical/social background image matching these hashtags: ' + tagPrompt + '. Style: ' + (styleMap[template] || styleMap.shorts_pop) + '. Leave space in the lower half for bold Korean overlay text. NO text, NO letters, NO logos, NO watermarks.';
+  var prompt = 'Create an eye-catching vertical/social background image matching these hashtags: ' + tagPrompt + '. Style: ' + (styleMap[template] || styleMap.shorts_pop) + '. Clean composition with no text, no letters, no watermarks.';
   var models = ['gemini-2.5-flash-image', 'gemini-2.0-flash-preview-image-generation'];
   var lastErr = null;
 
@@ -742,10 +1024,7 @@ async function applyThumbnailResult(dataUrl, msg) {
 
 $('btnPhotoThumb').onclick = async function () {
   if (busy) return;
-  if (!currentPhotoImg) {
-    setStatus('먼저 [2. 내 사진 넣기]에서 사진을 선택해 주세요.');
-    return;
-  }
+  if (!currentPhotoImg) { setStatus('먼저 [2. 내 사진 넣기]에서 사진을 선택해 주세요.'); return; }
   var tags = parseHashtags($('hashtags').value);
   var ratio = $('thumbRatio').value;
   var template = $('thumbTemplate').value;
@@ -772,10 +1051,7 @@ $('btnPhotoThumb').onclick = async function () {
 $('btnThumbByTags').onclick = async function () {
   if (busy) return;
   var tags = parseHashtags($('hashtags').value);
-  if (!tags.length) {
-    setStatus('해시태그를 먼저 입력해 주세요. (예: #일상 #브이로그 #릴스)');
-    return;
-  }
+  if (!tags.length) { setStatus('해시태그를 먼저 입력해 주세요. (예: #일상 #브이로그 #릴스)'); return; }
   var ratio = $('thumbRatio').value;
   var template = $('thumbTemplate').value;
   var key = $('apikey').value.trim();
@@ -813,10 +1089,7 @@ $('btnThumbByTags').onclick = async function () {
 
 $('btnThumbFromVideo').onclick = async function () {
   if (busy) return;
-  if (!videoEl || !videoEl.videoWidth) {
-    setStatus('먼저 [1. 영상 선택]에서 영상을 불러와 주세요.');
-    return;
-  }
+  if (!videoEl || !videoEl.videoWidth) { setStatus('먼저 [1. 영상 선택]에서 영상을 불러와 주세요.'); return; }
   var tags = parseHashtags($('hashtags').value);
   if (!tags.length) tags = ['#하이라이트', '#숏폼'];
   var ratio = $('thumbRatio').value;
@@ -863,7 +1136,7 @@ $('btnSaveThumb').onclick = function () {
   a.click();
 };
 
-// ---------- 플랫폼별 설명 & 해시태그 자동 생성 (검수용 초안) ----------
+// ---------- 플랫폼별 설명 & 해시태그 자동 생성 ----------
 function buildPlatformCaptionsDraft(tags, scriptText, titleText) {
   var tagStr = tags.join(' ');
   var coreTopic = (titleText || scriptText.split('\n')[0] || tags.map(function (t) { return t.replace(/^#/, ''); }).join(' ')).trim();
@@ -895,10 +1168,7 @@ function buildPlatformCaptionsDraft(tags, scriptText, titleText) {
 
 $('btnGenCaptions').onclick = async function () {
   var tags = parseHashtags($('hashtags').value);
-  if (!tags.length) {
-    setStatus('해시태그를 먼저 입력해 주세요. (예: #맛집 #여행 #릴스)');
-    return;
-  }
+  if (!tags.length) { setStatus('해시태그를 먼저 입력해 주세요.'); return; }
   var scriptText = $('script').value.trim();
   var titleText = $('title').value.trim();
   var key = $('apikey').value.trim();
@@ -938,17 +1208,10 @@ $('btnCopyCaption').onclick = function () {
   var txt = $('captionOut').value;
   if (!txt) return;
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(txt).then(function () {
-      setStatus('설명과 해시태그를 클립보드에 복사했어요!');
-    }).catch(function () {
-      $('captionOut').select();
-      document.execCommand('copy');
-      setStatus('설명과 해시태그를 복사했어요!');
-    });
+    navigator.clipboard.writeText(txt).then(function () { setStatus('설명과 해시태그를 클립보드에 복사했어요!'); })
+      .catch(function () { $('captionOut').select(); document.execCommand('copy'); setStatus('설명과 해시태그를 복사했어요!'); });
   } else {
-    $('captionOut').select();
-    document.execCommand('copy');
-    setStatus('설명과 해시태그를 복사했어요!');
+    $('captionOut').select(); document.execCommand('copy'); setStatus('설명과 해시태그를 복사했어요!');
   }
 };
 
@@ -957,11 +1220,7 @@ $('btnSendQueue').onclick = async function () {
   var tags = parseHashtags($('hashtags').value);
   var caption = $('captionOut').value.trim();
   var reviewOnly = $('reviewGate').checked;
-  if (!hook) {
-    $('settings').open = true;
-    setStatus('설정에서 Make.com 검수 대기열 웹훅 URL을 먼저 입력해 주세요.');
-    return;
-  }
+  if (!hook) { $('settings').open = true; setStatus('설정에서 Make.com 검수 대기열 웹훅 URL을 먼저 입력해 주세요.'); return; }
   setStatus('Make.com 검수 대기열로 전송하는 중...');
   try {
     var payload = {
@@ -1209,7 +1468,8 @@ $('file').onchange = function () {
   v.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:16px;height:16px;opacity:0;pointer-events:none';
   v.onloadedmetadata = function () {
     $('finfo').textContent = f.name + ' · ' + v.videoWidth + 'x' + v.videoHeight + ' · ' + v.duration.toFixed(1) + '초';
-    setStatus('영상을 불러왔어요. 사진·해시태그·글·모션을 고르고 영상을 만들어 보세요.');
+    refreshCuePreview();
+    setStatus('영상을 불러왔어요. 폰트·효과·위치·해시태그를 고르고 영상을 만들어 보세요.');
   };
   v.onerror = function () { $('finfo').textContent = ''; setStatus('이 영상을 열 수 없어요. 다른 영상으로 시도해 주세요.'); };
   document.body.appendChild(v);
@@ -1233,7 +1493,7 @@ function wrapText(g, text, fontStr, maxW) {
   return out;
 }
 
-function buildTextLayer(W, H, text, size, y, bottomAnchored, fontFamily, subStyle) {
+function buildTextLayer(W, H, text, size, x, y, bottomAnchored, fontFamily, subStyle) {
   var layer = document.createElement('canvas');
   layer.width = W;
   layer.height = H;
@@ -1257,50 +1517,35 @@ function buildTextLayer(W, H, text, size, y, bottomAnchored, fontFamily, subStyl
       var boxW = tw + padX * 2;
       var boxH = size + padY * 2;
 
-      if (subStyle === 'yellow_box') {
-        g.fillStyle = 'rgba(250, 204, 21, 0.96)';
-      } else if (subStyle === 'neon_cyan') {
-        g.fillStyle = 'rgba(8, 47, 73, 0.78)';
-      } else if (subStyle === 'red_alert') {
-        g.fillStyle = 'rgba(220, 38, 38, 0.92)';
-      } else {
-        g.fillStyle = 'rgba(0, 0, 0, 0.74)';
-      }
+      if (subStyle === 'yellow_box') g.fillStyle = 'rgba(250, 204, 21, 0.96)';
+      else if (subStyle === 'neon_cyan') g.fillStyle = 'rgba(8, 47, 73, 0.78)';
+      else if (subStyle === 'red_alert') g.fillStyle = 'rgba(220, 38, 38, 0.92)';
+      else g.fillStyle = 'rgba(0, 0, 0, 0.74)';
 
-      roundRect(g, (W - boxW) / 2, cy - boxH / 2, boxW, boxH, Math.round(size * 0.25));
+      roundRect(g, x - boxW / 2, cy - boxH / 2, boxW, boxH, Math.round(size * 0.25));
       g.fill();
 
-      if (subStyle === 'yellow_box') {
-        g.fillStyle = '#111827';
-      } else if (subStyle === 'neon_cyan') {
-        g.fillStyle = '#67e8f9';
-      } else {
-        g.fillStyle = '#ffffff';
-      }
-      g.fillText(ln, W / 2, cy);
+      if (subStyle === 'yellow_box') g.fillStyle = '#111827';
+      else if (subStyle === 'neon_cyan') g.fillStyle = '#67e8f9';
+      else g.fillStyle = '#ffffff';
+      g.fillText(ln, x, cy);
     } else {
       g.lineWidth = Math.max(4, Math.round(size / 4.5));
       g.strokeStyle = 'rgba(0,0,0,0.94)';
       g.fillStyle = (subStyle === 'yellow_stroke') ? '#fde047' : '#ffffff';
-      g.strokeText(ln, W / 2, cy);
-      g.fillText(ln, W / 2, cy);
+      g.strokeText(ln, x, cy);
+      g.fillText(ln, x, cy);
     }
   });
   return layer;
 }
 
 function getAnimTransform(elapsedSinceStart, animType) {
-  if (animType === 'none' || elapsedSinceStart < 0) {
-    return { scale: 1, alpha: 1 };
-  }
-  if (animType === 'fade') {
-    var a = Math.min(1, elapsedSinceStart / 0.18);
-    return { scale: 1, alpha: a };
-  }
+  if (animType === 'none' || elapsedSinceStart < 0) return { scale: 1, alpha: 1 };
+  if (animType === 'fade') return { scale: 1, alpha: Math.min(1, elapsedSinceStart / 0.18) };
   if (animType === 'snap') {
     var p = Math.min(1, elapsedSinceStart / 0.14);
-    var s = 1.18 - 0.18 * p;
-    return { scale: s, alpha: Math.min(1, p * 2) };
+    return { scale: 1.18 - 0.18 * p, alpha: Math.min(1, p * 2) };
   }
   var d = 0.22;
   if (elapsedSinceStart >= d) return { scale: 1, alpha: 1 };
@@ -1364,6 +1609,22 @@ function buildIntroLayer(W, H, img) {
   var dh = Math.round(img.height * sc);
   g.drawImage(img, Math.round((W - dw) / 2), Math.round((H - dh) / 2), dw, dh);
   return layer;
+}
+
+function getCanvasFilter(effectName) {
+  switch (effectName) {
+    case 'vivid': return 'contrast(1.16) saturate(1.28)';
+    case 'bw_film': return 'grayscale(1) contrast(1.18)';
+    case 'sepia_vintage': return 'sepia(0.75) contrast(1.06)';
+    case 'cyber_neon': return 'hue-rotate(22deg) saturate(1.45) contrast(1.12)';
+    case 'golden_hour': return 'sepia(0.28) saturate(1.25) brightness(1.04)';
+    case 'cool_blue': return 'hue-rotate(190deg) saturate(0.85) brightness(0.98)';
+    case 'dramatic_contrast': return 'contrast(1.38) brightness(0.95)';
+    case 'pastel_soft': return 'saturate(0.78) brightness(1.08) contrast(0.94)';
+    case 'color_invert': return 'invert(1)';
+    case 'high_key': return 'brightness(1.14) contrast(0.92)';
+    default: return 'none';
+  }
 }
 
 function pickMime() {
@@ -1431,16 +1692,17 @@ async function renderVideo(o) {
   }
 
   var subPx = Math.round(W * o.fontSizeRatio);
-  var subY = H * o.subPosRatio;
+  var subX = W * o.subPosXRatio;
+  var subY = H * o.subPosYRatio;
   var titleLayer = o.title
-    ? buildTextLayer(W, H, o.title, Math.round(W * 0.062), H * 0.09, false, o.fontFamily, 'white_stroke')
+    ? buildTextLayer(W, H, o.title, Math.round(W * 0.062), W * 0.5, H * 0.09, false, o.fontFamily, 'white_stroke')
     : null;
 
   var cueLayers = cues.map(function (cue) {
     return {
       start: cue.start + introDur,
       end: cue.end + introDur,
-      layer: buildTextLayer(W, H, cue.text, subPx, subY, o.subPosRatio >= 0.7, o.fontFamily, o.subStyle)
+      layer: buildTextLayer(W, H, cue.text, subPx, subX, subY, o.subPosYRatio >= 0.7, o.fontFamily, o.subStyle)
     };
   });
 
@@ -1450,9 +1712,12 @@ async function renderVideo(o) {
   var fw = Math.round(vw * sf), fh = Math.round(vh * sf);
   var fx = Math.round((W - fw) / 2), fy = Math.round((H - fh) / 2);
 
+  var filterStr = getCanvasFilter(o.videoEffect);
   var bgReady = false;
+
   function drawFrame(t) {
     if (introLayer && t < introDur) {
+      g.filter = 'none';
       g.drawImage(introLayer, 0, 0);
       return;
     }
@@ -1464,24 +1729,64 @@ async function renderVideo(o) {
         bgc.drawImage(v, (bg.width - bw) / 2, (bg.height - bh) / 2, bw, bh);
         bgReady = true;
       }
+      g.filter = 'none';
       g.drawImage(bg, 0, 0, W, H);
       g.fillStyle = 'rgba(0,0,0,0.3)';
       g.fillRect(0, 0, W, H);
     }
 
     var scale = 1;
+    var offsetX = 0;
+    var offsetY = 0;
+    var relT = Math.max(0, t - introDur);
+
     if (o.videoEffect === 'kenburns') {
-      scale = 1 + Math.min(0.12, (t - introDur) * 0.015);
+      scale = 1 + Math.min(0.12, relT * 0.015);
     } else if (o.videoEffect === 'pulse') {
       scale = 1 + 0.03 * Math.abs(Math.sin(t * Math.PI * 2));
+    } else if (o.videoEffect === 'camera_shake') {
+      offsetX = Math.round(Math.sin(t * 36) * (W * 0.012));
+      offsetY = Math.round(Math.cos(t * 42) * (H * 0.008));
+      scale = 1.03;
+    } else if (o.videoEffect === 'pan_swing') {
+      offsetX = Math.round(Math.sin(relT * 1.8) * (W * 0.045));
+      scale = 1.1;
+    } else if (o.videoEffect === 'bounce_wave') {
+      offsetY = Math.round(Math.sin(relT * 5.0) * (H * 0.02));
+      scale = 1.05;
     }
 
-    if (scale !== 1) {
+    g.filter = filterStr;
+    if (scale !== 1 || offsetX !== 0 || offsetY !== 0) {
       var dw = Math.round(fw * scale);
       var dh = Math.round(fh * scale);
-      g.drawImage(v, Math.round((W - dw) / 2), Math.round((H - dh) / 2), dw, dh);
+      g.drawImage(v, Math.round((W - dw) / 2) + offsetX, Math.round((H - dh) / 2) + offsetY, dw, dh);
     } else {
       g.drawImage(v, fx, fy, fw, fh);
+    }
+    g.filter = 'none';
+
+    if (o.videoEffect === 'cinema') {
+      var barH = Math.round(H * 0.11);
+      g.fillStyle = '#000000';
+      g.fillRect(0, 0, W, barH);
+      g.fillRect(0, H - barH, W, barH);
+    } else if (o.videoEffect === 'vignette_focus') {
+      var rad = g.createRadialGradient(W * 0.5, H * 0.5, Math.min(W, H) * 0.25, W * 0.5, H * 0.5, Math.max(W, H) * 0.72);
+      rad.addColorStop(0, 'rgba(0,0,0,0)');
+      rad.addColorStop(1, 'rgba(0,0,0,0.68)');
+      g.fillStyle = rad;
+      g.fillRect(0, 0, W, H);
+    } else if (o.videoEffect === 'crt_scanline') {
+      g.fillStyle = 'rgba(0, 0, 0, 0.22)';
+      for (var sy = 0; sy < H; sy += 8) {
+        g.fillRect(0, sy, W, 3);
+      }
+    } else if (o.videoEffect === 'film_grain') {
+      g.fillStyle = 'rgba(255, 255, 255, 0.06)';
+      var gx = Math.round(((Math.sin(t * 97) + 1) * 0.5) * (W - 120));
+      var gy = Math.round(((Math.cos(t * 131) + 1) * 0.5) * (H - 120));
+      g.fillRect(gx, gy, 120, 120);
     }
 
     for (var p = 0; p < renderedPhotoCuts.length; p++) {
@@ -1490,16 +1795,6 @@ async function renderVideo(o) {
         g.drawImage(pc.layer, 0, 0);
         break;
       }
-    }
-
-    if (o.videoEffect === 'vivid') {
-      g.fillStyle = 'rgba(255, 220, 150, 0.05)';
-      g.fillRect(0, 0, W, H);
-    } else if (o.videoEffect === 'cinema') {
-      var barH = Math.round(H * 0.11);
-      g.fillStyle = '#000000';
-      g.fillRect(0, 0, W, barH);
-      g.fillRect(0, H - barH, W, barH);
     }
 
     if (titleLayer) g.drawImage(titleLayer, 0, 0);
@@ -1513,10 +1808,9 @@ async function renderVideo(o) {
         } else {
           g.save();
           g.globalAlpha = tr.alpha;
-          var anchorY = subY;
-          g.translate(W / 2, anchorY);
+          g.translate(subX, subY);
           g.scale(tr.scale, tr.scale);
-          g.translate(-W / 2, -anchorY);
+          g.translate(-subX, -subY);
           g.drawImage(cl.layer, 0, 0);
           g.restore();
         }
@@ -1667,8 +1961,9 @@ $('btnMake').onclick = function () {
     cues: parseLines(script, videoEl.duration),
     origVol: parseFloat($('orig').value),
     fontFamily: $('fontFamily').value,
-    fontSizeRatio: parseFloat($('fontSize').value) || 0.06,
-    subPosRatio: parseFloat($('subPos').value) || 0.78,
+    fontSizeRatio: getFontSizeRatio(),
+    subPosXRatio: getSubPosXRatio(),
+    subPosYRatio: getSubPosYRatio(),
     subStyle: $('subStyle').value,
     subAnim: $('subAnim').value,
     videoEffect: $('videoEffect').value
@@ -1718,6 +2013,7 @@ $('btnShare').onclick = function () {
   }
 };
 
+refreshCuePreview();
 setBtns();
 })();
 </script>
