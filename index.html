@@ -4,432 +4,821 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="영상 스튜디오">
-<title>영상 스튜디오 Pro</title>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CutPro Studio">
+<title>CutPro Studio — 숏폼 NLE 에디터</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link id="gfontsLink" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Gamja+Flower&family=Gothic+A1:wght@700;900&family=Gowun+Dodum&family=Jua&family=Nanum+Myeongjo:wght@700;800&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@700;900&family=Sunflower:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Black+And+White+Picture&family=Black+Han+Sans&family=Cute+Font&family=Do+Hyeon&family=Dokdo&family=East+Sea+Dokdo&family=Gaegu:wght@700&family=Gamja+Flower&family=Gasoek+One&family=Gothic+A1:wght@700;900&family=Gowun+Batang:wght@700&family=Gowun+Dodum&family=Grandiflora+One&family=Gugi&family=Hahmlet:wght@700;900&family=Hi+Melody&family=IBM+Plex+Sans+KR:wght@700&family=Jua&family=Kirang+Haerang&family=Moirai+One&family=Nanum+Brush+Script&family=Nanum+Gothic:wght@700;800&family=Nanum+Gothic+Coding:wght@700&family=Nanum+Myeongjo:wght@700;800&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@700;900&family=Noto+Serif+KR:wght@700;900&family=Orbit&family=Poor+Story&family=Single+Day&family=Song+Myung&family=Stylish&family=Sunflower:wght@700&family=Yeon+Sung&family=Anton&family=Bangers&family=Bebas+Neue&family=Fredoka:wght@700&family=Montserrat:wght@800;900&family=Oswald:wght@700&family=Pacifico&family=Permanent+Marker&family=Playfair+Display:wght@800&family=Poppins:wght@800;900&family=Righteous&family=Rubik+Mono+One&family=Russo+One&family=Teko:wght@700&display=swap" rel="stylesheet">
 <style>
-  :root { color-scheme: light dark; }
-  * { box-sizing: border-box; }
+  :root {
+    --bg-app: #0b0d12;
+    --bg-panel: #141720;
+    --bg-card: #1b202c;
+    --bg-input: #0f1219;
+    --border: #2a3142;
+    --border-active: #3b82f6;
+    --text-main: #f1f5f9;
+    --text-sub: #94a3b8;
+    --accent: #3b82f6;
+    --accent-purple: #8b5cf6;
+    --accent-green: #10b981;
+    --accent-amber: #f59e0b;
+    --accent-red: #ef4444;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
-    margin: 0 auto; max-width: 640px;
-    padding: 16px; padding-top: max(16px, env(safe-area-inset-top)); padding-bottom: max(36px, env(safe-area-inset-bottom));
-    font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; line-height: 1.4;
+    margin: 0 auto; max-width: 720px;
+    background: var(--bg-app); color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    font-size: 14px; line-height: 1.45;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: max(32px, env(safe-area-inset-bottom));
   }
-  h1 { font-size: 20px; margin: 4px 0 12px; }
-  .card { border: 1px solid #8884; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
-  summary { font-size: 16px; font-weight: 600; }
-  label { display: block; font-size: 14px; margin: 12px 0 4px; opacity: .85; }
-  input[type=text], input[type=password], input[type=number], textarea, select {
-    width: 100%; font-size: 16px; padding: 10px; border-radius: 8px;
-    border: 1px solid #8886; background: transparent; color: inherit;
+
+  /* 상단 NLE 헤더 바 */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px; background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
   }
-  input[type=range] { width: 100%; margin: 6px 0 2px; accent-color: #2563eb; }
-  textarea { min-height: 115px; }
-  button {
-    font-size: 15px; padding: 11px 12px; border-radius: 10px; border: 0;
-    background: #2563eb; color: #fff; margin-top: 8px; font-weight: 600;
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; letter-spacing: -0.3px; }
+  .brand-badge {
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    color: #fff; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 5px;
   }
-  button.sub { background: #6b7280; }
-  button.accent { background: linear-gradient(135deg, #7c3aed, #ec4899); }
-  button.green { background: #059669; }
-  button.big { width: 100%; padding: 15px; font-size: 17px; }
-  button:disabled { opacity: .45; }
-  .btns { display: flex; gap: 8px; flex-wrap: wrap; }
-  .btns button { flex: 1; min-width: 110px; }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-  .check { display: flex; align-items: center; gap: 8px; margin: 10px 0; font-size: 16px; }
-  .check input { width: 22px; height: 22px; }
-  .small { font-size: 13px; opacity: .75; margin-top: 6px; }
-  .sub-box {
-    border: 1px solid #8884; border-radius: 10px; padding: 10px; margin-top: 10px;
-    background: rgba(128, 128, 128, 0.06);
+  .top-actions { display: flex; gap: 6px; }
+  .btn-top {
+    background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border);
+    border-radius: 7px; padding: 6px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
   }
-  /* 실시간 미리보기 스테이지 */
-  #liveStageWrap {
-    position: sticky; top: max(8px, env(safe-area-inset-top)); z-index: 30;
-    background: var(--bg, #111318);
-    border: 1px solid #2563eb66; border-radius: 14px; padding: 10px; margin-bottom: 12px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+  .btn-top.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-top:disabled { opacity: 0.45; }
+
+  /* 프로그램 모니터 (고정 뷰포트) */
+  .monitor-wrap {
+    position: sticky; top: 0; z-index: 40;
+    background: #080a0e; border-bottom: 1px solid var(--border);
+    padding: 8px 12px 10px;
   }
-  @media (prefers-color-scheme: light) {
-    #liveStageWrap { background: #f8fafc; }
+  .monitor-meta {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; color: var(--text-sub); margin-bottom: 6px;
   }
-  @media (prefers-color-scheme: dark) {
-    #liveStageWrap { background: #111318; }
+  .rec-dot {
+    display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+    background: #10b981; margin-right: 5px; box-shadow: 0 0 8px #10b981;
+  }
+  .canvas-frame {
+    position: relative; display: flex; justify-content: center; align-items: center;
+    background: radial-gradient(circle at center, #141824 0%, #06070a 100%);
+    border: 1px solid #222838; border-radius: 10px; overflow: hidden;
+    min-height: 210px;
   }
   #liveCanvas {
-    display: block; width: auto; max-width: 100%; max-height: 44vh;
-    margin: 0 auto; border-radius: 10px; background: #000;
+    display: block; width: auto; max-width: 100%; max-height: 36vh;
     touch-action: none; cursor: crosshair;
   }
-  .scrub-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
-  .scrub-row button { margin-top: 0; padding: 7px 12px; font-size: 13px; white-space: nowrap; }
-  .scrub-row input[type=range] { flex: 1; margin: 0; }
-  .scrub-time { font-size: 12px; font-variant-numeric: tabular-nums; min-width: 74px; text-align: right; }
+  .empty-monitor {
+    text-align: center; padding: 28px 16px; color: var(--text-sub);
+  }
+  .empty-monitor p { margin: 0 0 10px; font-size: 13px; }
 
-  .cue-chip {
-    display: flex; align-items: center; justify-content: space-between; gap: 6px;
-    border: 1px solid #8884; border-radius: 8px; padding: 6px 8px; margin-top: 6px; font-size: 13px;
+  /* 타임라인 & 트랜스포트 바 */
+  .transport-bar {
+    display: flex; align-items: center; gap: 8px; margin-top: 8px;
+  }
+  .btn-play {
+    background: var(--bg-card); color: #fff; border: 1px solid var(--border);
+    border-radius: 7px; padding: 6px 12px; font-size: 12px; font-weight: 700; min-width: 68px;
+  }
+  .timeline-track-box { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+  #liveScrub {
+    width: 100%; margin: 0; accent-color: var(--accent); height: 5px; cursor: pointer;
+  }
+  .track-markers {
+    position: relative; height: 6px; background: #1a1f2e; border-radius: 3px; overflow: hidden;
+  }
+  .marker-sub {
+    position: absolute; top: 0; height: 100%; background: rgba(245, 158, 11, 0.75); border-radius: 2px;
+  }
+  .marker-cut {
+    position: absolute; top: 0; height: 100%; background: rgba(139, 92, 246, 0.85); border-radius: 2px;
+  }
+  .timecode {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px; color: #cbd5e1; min-width: 78px; text-align: right;
+  }
+
+  /* 인스펙터 탭 내비게이션 */
+  .tab-bar {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    background: var(--bg-panel); border-bottom: 1px solid var(--border);
+    padding: 4px 8px 0; gap: 4px;
+  }
+  .tab-btn {
+    background: transparent; color: var(--text-sub); border: 0;
+    border-bottom: 2px solid transparent; border-radius: 6px 6px 0 0;
+    padding: 9px 4px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .tab-btn.active {
+    color: #fff; background: var(--bg-card); border-bottom-color: var(--accent);
+  }
+
+  /* 패널 & 입력 컨트롤 */
+  .workspace { padding: 12px; }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  .panel {
+    background: var(--bg-panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px; margin-bottom: 12px;
+  }
+  .panel-title {
+    font-size: 13px; font-weight: 800; color: #e2e8f0;
+    margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .panel-badge {
+    font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 99px;
+    background: rgba(59, 130, 246, 0.16); color: #60a5fa;
+  }
+  label { display: block; font-size: 12px; font-weight: 600; color: var(--text-sub); margin: 10px 0 4px; }
+  input[type=text], input[type=password], input[type=number], textarea, select {
+    width: 100%; font-size: 14px; padding: 9px 10px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--bg-input); color: var(--text-main);
+  }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); }
+  textarea { min-height: 110px; resize: vertical; }
+  input[type=range] { width: 100%; accent-color: var(--accent); margin: 4px 0; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .btns button { flex: 1; min-width: 105px; }
+
+  button.act {
+    font-size: 13px; padding: 10px 12px; border-radius: 8px; border: 1px solid transparent;
+    background: var(--accent); color: #fff; font-weight: 700; cursor: pointer;
+  }
+  button.act.sub { background: var(--bg-card); border-color: var(--border); color: var(--text-main); }
+  button.act.purple { background: linear-gradient(135deg, #7c3aed, #ec4899); }
+  button.act.green { background: var(--accent-green); color: #042f2e; }
+  button.act.big { width: 100%; padding: 13px; font-size: 15px; margin-top: 8px; }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .sub-box {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 9px; padding: 10px; margin-top: 8px;
+  }
+  .small { font-size: 12px; color: var(--text-sub); margin-top: 5px; }
+  .check { display: flex; align-items: center; gap: 8px; margin: 8px 0; font-size: 13px; color: var(--text-main); }
+  .check input { width: 18px; height: 18px; accent-color: var(--accent); }
+
+  .cue-chip, .cut-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--bg-input); border: 1px solid var(--border);
+    border-radius: 7px; padding: 6px 9px; margin-top: 6px; font-size: 12px;
   }
   .cue-chip-text { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .cut-item {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    border: 1px solid #8884; border-radius: 8px; padding: 8px 10px; margin-top: 8px; font-size: 14px;
+  .cut-item button {
+    padding: 4px 8px; font-size: 11px; border-radius: 6px; border: 0;
+    background: var(--accent-red); color: #fff; font-weight: 700;
   }
-  .cut-item button { margin-top: 0; padding: 6px 10px; font-size: 13px; background: #dc2626; }
-  #thumbBox { margin-top: 12px; text-align: center; }
+
+  /* 상태바 & 진행률 & 결과 */
+  .footer-bar { padding: 0 12px 16px; }
+  #status {
+    font-size: 13px; color: #93c5fd; margin: 8px 0; white-space: pre-wrap; min-height: 20px; font-weight: 600;
+  }
+  #progressWrap {
+    width: 100%; height: 7px; background: var(--bg-card); border-radius: 99px;
+    overflow: hidden; margin: 6px 0 10px; display: none;
+  }
+  #progressBar { width: 0%; height: 100%; background: linear-gradient(90deg, #3b82f6, #8b5cf6); transition: width 0.15s linear; }
   #thumbImg {
-    display: block; width: 100%; max-height: 420px; object-fit: contain;
-    border-radius: 12px; background: #111; margin: 8px auto;
-    box-shadow: 0 10px 28px rgba(0,0,0,0.35);
+    display: block; width: 100%; max-height: 360px; object-fit: contain;
+    border-radius: 10px; background: #06070a; margin: 8px auto; border: 1px solid var(--border);
   }
-  #captionBox { margin-top: 10px; }
-  #captionOut { min-height: 170px; font-size: 14px; line-height: 1.45; }
-  #status { font-size: 15px; margin: 12px 0; white-space: pre-wrap; min-height: 22px; font-weight: 500; }
-  #progressWrap { width: 100%; height: 8px; background: #8883; border-radius: 99px; overflow: hidden; margin: 8px 0 12px; display: none; }
-  #progressBar { width: 0%; height: 100%; background: #2563eb; transition: width 0.15s linear; }
-  #result video { width: 100%; max-height: 70vh; background: #000; border-radius: 8px; }
-  #dl { display: inline-block; margin-top: 10px; }
+  #result video { width: 100%; max-height: 62vh; background: #000; border-radius: 10px; border: 1px solid var(--border); }
+  #dl { display: inline-block; margin-top: 8px; color: #60a5fa; }
 </style>
 </head>
 <body>
-<h1>영상 음성·글자 스튜디오 Pro</h1>
 
-<details class="card" id="settings">
-  <summary>⚙️ 음성(TTS) · AI 썸네일 · Make.com 검수 웹훅 설정</summary>
-  <label for="apikey">Google Cloud / Gemini API 키</label>
-  <input id="apikey" type="password" autocomplete="off" placeholder="AIza...">
-  <div class="small">이 키는 이 아이폰의 브라우저에만 저장돼요.</div>
-  <button id="btnVoices" class="sub" type="button">목소리 목록 불러오기</button>
-  <label for="voice">목소리</label>
-  <select id="voice"><option value="">(먼저 목록을 불러오세요)</option></select>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-badge">PRO NLE</span>
+    <span>CutPro Studio</span>
+  </div>
+  <div class="top-actions">
+    <label for="file" class="btn-top" style="margin:0;display:inline-flex;align-items:center;cursor:pointer">📁 영상 불러오기</label>
+    <input id="file" type="file" accept="video/*" hidden>
+    <button id="btnMakeTop" class="btn-top primary" type="button">내보내기</button>
+  </div>
+</header>
 
-  <div class="grid2">
-    <div>
-      <label for="rate">말하기 속도</label>
-      <select id="rate">
-        <option value="0.88">차분하게 (0.88x)</option>
-        <option value="1" selected>보통 (1.0x)</option>
-        <option value="1.15">릴스·쇼츠 텐션 (1.15x)</option>
-        <option value="1.28">빠른 틱톡 컷 (1.28x)</option>
-      </select>
+<!-- 프로그램 모니터 (실시간 프리뷰 & 타임라인) -->
+<section class="monitor-wrap">
+  <div class="monitor-meta">
+    <span><span class="rec-dot"></span><span id="finfo">영상 미선택 (상단 「영상 불러오기」를 누르세요)</span></span>
+    <span id="resBadge">1080×1920 · 30fps</span>
+  </div>
+  <div class="canvas-frame">
+    <div id="emptyMonitor" class="empty-monitor">
+      <p>영상을 불러오면 프리미어·캡컷처럼<br>실시간 미리보기와 타임라인이 켜집니다.</p>
+      <label for="file" class="btn-top primary" style="display:inline-block;padding:9px 16px;font-size:13px">🎬 아이폰 사진첩에서 영상 선택</label>
     </div>
-    <div>
-      <label for="pitch">음성 톤 (음높이)</label>
-      <select id="pitch">
-        <option value="-3">묵직·낮은 톤 (-3)</option>
-        <option value="0" selected>기본 톤 (0)</option>
-        <option value="2">밝고 경쾌한 톤 (+2)</option>
-        <option value="4">하이텐션 크리에이터 (+4)</option>
-      </select>
+    <canvas id="liveCanvas" width="540" height="960" hidden></canvas>
+  </div>
+  <div class="transport-bar" id="transportBar" hidden>
+    <button id="btnLivePlay" class="btn-play" type="button">▶ 재생</button>
+    <div class="timeline-track-box">
+      <input id="liveScrub" type="range" min="0" max="10" step="0.05" value="0">
+      <div class="track-markers" id="trackMarkers"></div>
     </div>
+    <span id="liveTimeLabel" class="timecode">00:00.0 / 00:00.0</span>
   </div>
+</section>
 
-  <label for="voiceGap">문장 사이 호흡 간격 (초)</label>
-  <select id="voiceGap">
-    <option value="0.08">초밀착 숏폼 (0.08초)</option>
-    <option value="0.2" selected>자연스러운 간격 (0.20초)</option>
-    <option value="0.45">여유 있는 호흡 (0.45초)</option>
-  </select>
+<!-- 인스펙터 탭 -->
+<nav class="tab-bar">
+  <button class="tab-btn active" data-tab="tab-script" type="button">💬 자막·대본</button>
+  <button class="tab-btn" data-tab="tab-style" type="button">🎨 스타일 50×3</button>
+  <button class="tab-btn" data-tab="tab-media" type="button">🖼️ 사진·썸네일</button>
+  <button class="tab-btn" data-tab="tab-export" type="button">⚙️ 음성·출력</button>
+</nav>
 
-  <label for="webhookUrl">Make.com 검수 대기열 웹훅 URL (선택)</label>
-  <input id="webhookUrl" type="text" placeholder="https://hook.eu2.make.com/...">
-  <div class="small">입력하면 [검수 대기열로 보내기] 버튼으로 제목·설명·해시태그·검수 상태를 Make.com으로 전송합니다.</div>
-</details>
+<main class="workspace">
 
-<div class="card">
-  <label for="file" style="margin-top:0">1. 영상 선택 (선택하면 바로 위/아래 실시간 화면에 표시)</label>
-  <input id="file" type="file" accept="video/*">
-  <div id="finfo" class="small"></div>
-</div>
-
-<!-- 실시간 미리보기 모니터 (영상 선택 시 자동 표시 & 상단 고정) -->
-<div id="liveStageWrap" hidden>
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-    <span style="font-size:13px;font-weight:700">📺 실시간 편집 미리보기 (화면 터치·드래그로 자막 이동 가능)</span>
-    <span id="liveBadge" style="font-size:12px;opacity:.75">LIVE</span>
-  </div>
-  <canvas id="liveCanvas" width="540" height="960"></canvas>
-  <div class="scrub-row">
-    <button id="btnLivePlay" type="button">▶ 재생</button>
-    <input id="liveScrub" type="range" min="0" max="10" step="0.05" value="0">
-    <span id="liveTimeLabel" class="scrub-time">0.0 / 0.0s</span>
-  </div>
-</div>
-
-<div class="card">
-  <label for="script" style="margin-top:0">2. 넣을 글 & 쉬운 시간 입력 (입력 즉시 화면 반영)</label>
-
-  <div class="sub-box">
-    <div class="small" style="margin-top:0"><b>⚡ 쉬운 시간 넣기</b></div>
-    <div class="grid3">
-      <div>
-        <label for="quickStart">시작 초</label>
-        <input id="quickStart" type="number" min="0" max="3600" step="0.5" value="0">
+  <!-- TAB 1: 자막 & 타임라인 대본 -->
+  <div id="tab-script" class="tab-pane active">
+    <div class="panel">
+      <div class="panel-title">
+        <span>타임라인 자막 트랙</span>
+        <span class="panel-badge">실시간 동기화</span>
       </div>
-      <div>
-        <label for="quickDur">지속 초</label>
-        <input id="quickDur" type="number" min="0.5" max="60" step="0.5" value="2.5">
+
+      <div class="sub-box" style="margin-top:0">
+        <div class="grid3">
+          <div>
+            <label for="quickStart" style="margin-top:0">시작 초</label>
+            <input id="quickStart" type="number" min="0" max="3600" step="0.5" value="0">
+          </div>
+          <div>
+            <label for="quickDur" style="margin-top:0">지속 초</label>
+            <input id="quickDur" type="number" min="0.5" max="60" step="0.5" value="2.5">
+          </div>
+          <div>
+            <label for="quickText" style="margin-top:0">자막 문구</label>
+            <input id="quickText" type="text" placeholder="짧은 자막">
+          </div>
+        </div>
+        <div class="btns">
+          <button id="btnInsertNow" class="act sub" type="button">⏱️ 현재 초 꽂기</button>
+          <button id="btnAddRangeLine" class="act green" type="button">➕ 구간 추가</button>
+          <button id="btnAddNextLine" class="act purple" type="button">⤵️ 이어서 추가</button>
+        </div>
+        <div id="cuePreviewList"></div>
       </div>
-      <div>
-        <label for="quickText">자막 문구</label>
-        <input id="quickText" type="text" placeholder="짧은 자막">
+
+      <label for="script">자막 / 나레이션 스크립트</label>
+      <textarea id="script" placeholder="예시:
+0초-2.5초 이거 모르면 손해! 릴스 자막 편집법
+2.5초-5초 화면을 보면서 글자 크기·위치를 바로 맞춰요
+5초 마지막 포인트까지 한 번에 완성"></textarea>
+      <div class="small">
+        • <b>0초-2.5초 글</b>: 지정 구간만 표시 · <b>5초 글</b>: 해당 시점부터 표시 · 시간 없이 줄만 적으면 자동 균등 배분
+      </div>
+
+      <div class="grid2">
+        <div>
+          <label for="subDelay">무시간 첫 자막 시작 지연(초)</label>
+          <input id="subDelay" type="number" min="0" max="60" step="0.5" value="0.3">
+        </div>
+        <div>
+          <label for="title">상단 고정 타이틀 (선택)</label>
+          <input id="title" type="text" placeholder="상단 고정 제목">
+        </div>
       </div>
     </div>
-    <div class="btns">
-      <button id="btnInsertNow" class="sub" type="button">⏱️ 현재 재생 초 꽂기</button>
-      <button id="btnAddRangeLine" class="green" type="button">➕ 구간 줄 추가</button>
-      <button id="btnAddNextLine" class="accent" type="button">⤵️ 이어서 추가</button>
-    </div>
-    <div id="cuePreviewList"></div>
   </div>
 
-  <textarea id="script" placeholder="예시:
-0초-2.5초 이거 모르면 손해! 실시간 자막 편집
-2.5초-5초 화면을 보면서 크기와 위치를 바로 맞춰요
-5초 마지막 포인트까지 한 번에"></textarea>
-  <div class="small">
-    • <b>0:05 글</b> 또는 <b>5초 글</b>: 해당 시점부터 표시 · <b>0:05-0:09 글</b> 또는 <b>5~9초 글</b>: 지정 구간만 표시<br>
-    • 시간 없이 줄만 적으면 영상 길이에 맞춰 순서대로 자동 배치돼요.
-  </div>
-  <label for="subDelay">시간 표시가 없는 일반 글의 첫 시작 지연(초)</label>
-  <input id="subDelay" type="number" min="0" max="60" step="0.5" value="0.3">
-  <label for="title">화면 위쪽에 계속 띄울 고정 제목 (선택)</label>
-  <input id="title" type="text" placeholder="상단 고정 제목 입력 시 실시간 화면에 표시">
-</div>
+  <!-- TAB 2: 폰트 50종 + 색상 스타일 50종 + 등장 모션 50종 + 효과 20종 -->
+  <div id="tab-style" class="tab-pane">
+    <div class="panel">
+      <div class="panel-title">
+        <span>글꼴 & 자막 스타일 (각 50종)</span>
+        <span class="panel-badge">프리뷰 즉시 반영</span>
+      </div>
 
-<div class="card">
-  <label style="margin-top:0">3. 내 폰트 · 효과 20종 · 자막 크기/위치 직접 조절</label>
+      <label for="fontFamily" style="margin-top:0">1. 글꼴 선택 (기본 50종 + 내 추가 폰트)</label>
+      <select id="fontFamily"></select>
 
-  <label for="fontFamily">글꼴 선택 (기본 10종 + 내 추가 폰트)</label>
-  <select id="fontFamily">
-    <option value='"Black Han Sans", sans-serif' selected>임팩트 제목체 (검은고딕 · 쇼츠/릴스 1순위)</option>
-    <option value='"Do Hyeon", sans-serif'>강한 타이틀체 (배민 도현체 · 틱톡 인기)</option>
-    <option value='"Noto Sans KR", "Apple SD Gothic Neo", sans-serif'>깔끔 고딕 (Noto Sans 굵은체)</option>
-    <option value='"Jua", sans-serif'>둥글둥글 귀염체 (배민 주아체)</option>
-    <option value='"Sunflower", sans-serif'>트렌디 둥근체 (해바라기)</option>
-    <option value='"Gamja Flower", cursive'>낙서·일상 손글씨 (감자꽃)</option>
-    <option value='"Gowun Dodum", sans-serif'>부드러운 감성 고딕 (고운돋움)</option>
-    <option value='"Gothic A1", sans-serif'>모던 스튜디오 고딕 (Gothic A1)</option>
-    <option value='"Nanum Myeongjo", serif'>감성 명조체 (나눔명조)</option>
-    <option value='"Nanum Pen Script", cursive'>손글씨 캘리체 (나눔손글씨 펜)</option>
-  </select>
+      <div class="sub-box">
+        <div class="grid2">
+          <div>
+            <label for="customFontFile" style="margin-top:0">내 폰트 파일 (.ttf/.otf/.woff)</label>
+            <input id="customFontFile" type="file" accept=".ttf,.otf,.woff,.woff2,font/*">
+          </div>
+          <div>
+            <label for="customGoogleFontName" style="margin-top:0">Google Fonts 이름 추가</label>
+            <div style="display:flex;gap:6px">
+              <input id="customGoogleFontName" type="text" placeholder="예: Bagel Fat One">
+              <button id="btnAddGoogleFont" class="act sub" type="button" style="white-space:nowrap">추가</button>
+            </div>
+          </div>
+        </div>
+      </div>
 
-  <div class="sub-box">
-    <div class="small" style="margin-top:0"><b>🔤 내 폰트 직접 넣기 (파일 또는 Google Fonts 이름)</b></div>
-    <label for="customFontFile">폰트 파일(.ttf, .otf, .woff, .woff2) 업로드</label>
-    <input id="customFontFile" type="file" accept=".ttf,.otf,.woff,.woff2,font/*">
+      <label for="subStyle">2. 자막 색상 및 숏폼 강조 스타일 (50종)</label>
+      <select id="subStyle"></select>
 
-    <label for="customGoogleFontName">또는 Google Fonts 이름 추가</label>
-    <div class="btns">
-      <input id="customGoogleFontName" type="text" placeholder="예: Gmarket Sans 또는 Bagel Fat One" style="flex:2">
-      <button id="btnAddGoogleFont" class="sub" type="button" style="flex:1">폰트 추가</button>
-    </div>
-  </div>
+      <label for="subAnim">3. 자막 등장 애니메이션 스타일 (50종)</label>
+      <select id="subAnim"></select>
 
-  <label for="videoEffect">영상 효과 (이펙트 총 20종 · 선택 즉시 미리보기 반영)</label>
-  <select id="videoEffect">
-    <option value="none" selected>01. 효과 없음 (프레임 최우선 · 무랙)</option>
-    <option value="kenburns">02. 부드러운 줌인 (서서히 확대)</option>
-    <option value="pulse">03. 리듬 줌 펄스 (쇼츠·릴스 텐션)</option>
-    <option value="cinema">04. 시네마틱 레터박스 + 비네트</option>
-    <option value="vivid">05. 선명한 색감 부스트 (대비·채도 강조)</option>
-    <option value="bw_film">06. 레트로 흑백 필름</option>
-    <option value="sepia_vintage">07. 빈티지 세피아</option>
-    <option value="cyber_neon">08. 사이버 네온 시프트</option>
-    <option value="golden_hour">09. 따뜻한 골든아워</option>
-    <option value="cool_blue">10. 차가운 블루 무드</option>
-    <option value="dramatic_contrast">11. 고대비 드라마틱</option>
-    <option value="pastel_soft">12. 파스텔 소프트</option>
-    <option value="camera_shake">13. 카메라 쉐이크 (박자 흔들림)</option>
-    <option value="pan_swing">14. 수평 패닝 스윙</option>
-    <option value="bounce_wave">15. 수직 바운스 웨이브</option>
-    <option value="film_grain">16. 필름 그레인 노이즈</option>
-    <option value="crt_scanline">17. 스캔라인 CRT 레트로</option>
-    <option value="vignette_focus">18. 비네트 포커스</option>
-    <option value="color_invert">19. 컬러 인버트 (반전 효과)</option>
-    <option value="high_key">20. 하이키 밝은 톤</option>
-  </select>
-
-  <div class="sub-box">
-    <div class="small" style="margin-top:0"><b>📐 자막 글자 크기 & 위치(X/Y) 직접 조절</b></div>
-    <label for="fontSizeRange">글자 크기: <span id="fontSizeVal">6.0%</span></label>
-    <input id="fontSizeRange" type="range" min="2.5" max="14.0" step="0.1" value="6.0">
-
-    <label for="subPosXRange">자막 가로 위치(X): <span id="subPosXVal">50%</span></label>
-    <input id="subPosXRange" type="range" min="15" max="85" step="1" value="50">
-
-    <label for="subPosYRange">자막 세로 위치(Y): <span id="subPosYVal">78%</span></label>
-    <input id="subPosYRange" type="range" min="10" max="90" step="1" value="78">
-  </div>
-
-  <div class="grid2">
-    <div>
-      <label for="subAnim">자막 등장 모션</label>
-      <select id="subAnim">
-        <option value="bounce" selected>팝업 바운스 (릴스·틱톡 통통)</option>
-        <option value="snap">스냅 줌인 (쇼츠 훅 등장)</option>
-        <option value="fade">부드러운 페이드</option>
-        <option value="none">고정 (무모션 · 최고속)</option>
+      <label for="videoEffect">4. 영상 색감·모션 필터 효과 (20종)</label>
+      <select id="videoEffect">
+        <option value="none" selected>01. 효과 없음 (원본 화질 · 무랙)</option>
+        <option value="kenburns">02. 부드러운 줌인 (서서히 확대)</option>
+        <option value="pulse">03. 리듬 줌 펄스 (쇼츠·릴스 텐션)</option>
+        <option value="cinema">04. 시네마틱 레터박스</option>
+        <option value="vivid">05. 선명한 색감 부스트 (대비·채도 강조)</option>
+        <option value="bw_film">06. 레트로 흑백 필름</option>
+        <option value="sepia_vintage">07. 빈티지 세피아</option>
+        <option value="cyber_neon">08. 사이버 네온 시프트</option>
+        <option value="golden_hour">09. 따뜻한 골든아워</option>
+        <option value="cool_blue">10. 차가운 블루 무드</option>
+        <option value="dramatic_contrast">11. 고대비 드라마틱</option>
+        <option value="pastel_soft">12. 파스텔 소프트</option>
+        <option value="camera_shake">13. 카메라 쉐이크 (박자 흔들림)</option>
+        <option value="pan_swing">14. 수평 패닝 스윙</option>
+        <option value="bounce_wave">15. 수직 바운스 웨이브</option>
+        <option value="film_grain">16. 필름 그레인 노이즈</option>
+        <option value="crt_scanline">17. 스캔라인 CRT 레트로</option>
+        <option value="vignette_focus">18. 비네트 포커스</option>
+        <option value="color_invert">19. 컬러 인버트 (반전 효과)</option>
+        <option value="high_key">20. 하이키 밝은 톤</option>
       </select>
     </div>
-    <div>
-      <label for="subStyle">자막 색상 및 숏폼 강조 스타일</label>
-      <select id="subStyle">
-        <option value="white_stroke" selected>흰 글씨 + 검은 테두리 (기본)</option>
-        <option value="yellow_stroke">노란 강조 글씨 + 검은 테두리 (쇼츠 인기)</option>
-        <option value="yellow_box">검은 글씨 + 노란 하이라이트 박스</option>
-        <option value="white_box">흰 글씨 + 반투명 검은 배경 박스</option>
-        <option value="neon_cyan">시안 네온 글로우 (틱톡·테크)</option>
-        <option value="red_alert">강렬한 레드 포인트 (반전·주의)</option>
-      </select>
+
+    <div class="panel">
+      <div class="panel-title">
+        <span>자막 크기 & 좌표 트랜스폼</span>
+        <span class="panel-badge">화면 드래그 가능</span>
+      </div>
+      <label for="fontSizeRange" style="margin-top:0">글자 크기: <b id="fontSizeVal">6.0%</b></label>
+      <input id="fontSizeRange" type="range" min="2.5" max="14.0" step="0.1" value="6.0">
+
+      <div class="grid2">
+        <div>
+          <label for="subPosXRange">가로 위치(X): <b id="subPosXVal">50%</b></label>
+          <input id="subPosXRange" type="range" min="15" max="85" step="1" value="50">
+        </div>
+        <div>
+          <label for="subPosYRange">세로 위치(Y): <b id="subPosYVal">78%</b></label>
+          <input id="subPosYRange" type="range" min="10" max="90" step="1" value="78">
+        </div>
+      </div>
     </div>
   </div>
-</div>
 
-<div class="card">
-  <label style="margin-top:0">4. 내 사진 넣기 (썸네일 활용 / 영상 중간 삽입)</label>
-  <input id="photoFile" type="file" accept="image/*">
-  <div id="photoInfo" class="small">가진 사진을 고르면 썸네일로 꾸미거나, 영상의 특정 시간에 사진 컷으로 띄울 수 있어요.</div>
+  <!-- TAB 3: 내 사진 컷 & 해시태그 썸네일 -->
+  <div id="tab-media" class="tab-pane">
+    <div class="panel">
+      <div class="panel-title">
+        <span>내 사진 컷 오버레이 & 썸네일 배경</span>
+        <span class="panel-badge">최대 3컷</span>
+      </div>
+      <input id="photoFile" type="file" accept="image/*">
+      <div id="photoInfo" class="small">가진 사진을 선택하면 영상 중간 사진 컷으로 삽입하거나 썸네일로 꾸밀 수 있습니다.</div>
 
+      <div class="grid3">
+        <div>
+          <label for="photoStart">시작 초</label>
+          <input id="photoStart" type="number" min="0" max="3600" step="0.5" value="2">
+        </div>
+        <div>
+          <label for="photoDur">지속 초</label>
+          <input id="photoDur" type="number" min="0.5" max="60" step="0.5" value="2.5">
+        </div>
+        <div>
+          <label for="photoMode">표시 방식</label>
+          <select id="photoMode">
+            <option value="popup" selected>중앙 팝업</option>
+            <option value="full">전체 화면</option>
+            <option value="top">상단 카드</option>
+            <option value="bottom">하단 카드</option>
+          </select>
+        </div>
+      </div>
+      <div class="btns">
+        <button id="btnAddPhotoCut" class="act sub" type="button">➕ 영상에 사진 컷 추가</button>
+        <button id="btnPhotoThumb" class="act purple" type="button">🖼️ 내 사진으로 썸네일 제작</button>
+      </div>
+      <div id="photoCutList"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">
+        <span>해시태그 썸네일 & 플랫폼별 설명 생성</span>
+      </div>
+      <label for="hashtags" style="margin-top:0">해시태그 입력</label>
+      <input id="hashtags" type="text" placeholder="예: #아이폰18프로맥스 #야경브이로그 #릴스추천 #쇼츠">
+
+      <div class="grid2">
+        <div>
+          <label for="thumbRatio">썸네일 비율</label>
+          <select id="thumbRatio">
+            <option value="9:16" selected>9:16 (릴스·쇼츠·틱톡)</option>
+            <option value="16:9">16:9 (유튜브·블로그)</option>
+            <option value="1:1">1:1 (인스타 피드)</option>
+          </select>
+        </div>
+        <div>
+          <label for="thumbTemplate">썸네일 디자인 스타일</label>
+          <select id="thumbTemplate">
+            <option value="shorts_pop" selected>릴스·쇼츠 훅 팝업</option>
+            <option value="editorial">매거진 화보형</option>
+            <option value="neon">트렌디 네온 글로우</option>
+            <option value="polaroid">감성 프레임 카드</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="sub-box">
+        <div class="grid3">
+          <div>
+            <label for="thumbTextX" style="margin-top:0">문구 X: <b id="thumbTextXVal">50%</b></label>
+            <input id="thumbTextX" type="range" min="20" max="80" step="1" value="50">
+          </div>
+          <div>
+            <label for="thumbTextY" style="margin-top:0">문구 Y: <b id="thumbTextYVal">62%</b></label>
+            <input id="thumbTextY" type="range" min="15" max="88" step="1" value="62">
+          </div>
+          <div>
+            <label for="thumbTextScale" style="margin-top:0">배율: <b id="thumbTextScaleVal">1.00x</b></label>
+            <input id="thumbTextScale" type="range" min="0.6" max="1.6" step="0.05" value="1.0">
+          </div>
+        </div>
+      </div>
+
+      <div class="btns">
+        <button id="btnThumbByTags" class="act purple" type="button">🔥 해시태그 맞춤 썸네일</button>
+        <button id="btnThumbFromVideo" class="act sub" type="button">🎬 영상 장면 썸네일</button>
+      </div>
+      <button id="btnGenCaptions" class="act green big" type="button">✍️ 인스타·쇼츠·틱톡·네이버 설명 자동 생성</button>
+
+      <div id="thumbBox" hidden>
+        <img id="thumbImg" alt="생성된 썸네일">
+        <div class="check"><input id="includeThumbIntro" type="checkbox"><span>영상 앞부분(1.5초)에 썸네일 인트로 삽입</span></div>
+        <button id="btnSaveThumb" class="act sub big" type="button">썸네일 PNG 저장</button>
+      </div>
+
+      <div id="captionBox" hidden>
+        <label for="captionOut">플랫폼별 설명 & 해시태그 (검수 후 수정)</label>
+        <textarea id="captionOut"></textarea>
+        <div class="btns">
+          <button id="btnCopyCaption" class="act sub" type="button">📋 복사</button>
+          <button id="btnSendQueue" class="act purple" type="button">🛡️ 검수 대기열 전송</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: 음성(TTS) · API 키 · 내보내기 설정 -->
+  <div id="tab-export" class="tab-pane">
+    <div class="panel">
+      <div class="panel-title">
+        <span>내보내기 & 트랙 설정</span>
+      </div>
+      <div class="check"><input id="useTts" type="checkbox"><span>대본을 AI 음성(TTS)으로 읽기</span></div>
+      <div class="check"><input id="showSub" type="checkbox" checked><span>화면에 자막 트랙 렌더링</span></div>
+      <div class="check"><input id="reviewGate" type="checkbox" checked><span>발행 전 검수 모드(비공개/임시저장 우선)</span></div>
+
+      <div class="grid2">
+        <div>
+          <label for="quality">출력 해상도 · FPS</label>
+          <select id="quality">
+            <option value="1080_30" selected>1080p 30fps (FHD 표준)</option>
+            <option value="1080_60">1080p 60fps (FHD 고프레임)</option>
+            <option value="720_30">720p 30fps (빠른 렌더링)</option>
+          </select>
+        </div>
+        <div>
+          <label for="orig">원본 오디오 볼륨</label>
+          <select id="orig">
+            <option value="0">음소거 (0%)</option>
+            <option value="0.25" selected>배경음 (25%)</option>
+            <option value="1">원본 그대로 (100%)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">
+        <span>API & AI 나레이션 · Make.com 설정</span>
+      </div>
+      <label for="apikey" style="margin-top:0">Google Cloud / Gemini API 키</label>
+      <input id="apikey" type="password" autocomplete="off" placeholder="AIza...">
+      <button id="btnVoices" class="act sub big" type="button">한국어 목소리 목록 불러오기</button>
+
+      <label for="voice">나레이션 목소리</label>
+      <select id="voice"><option value="">(목록을 먼저 불러오세요)</option></select>
+
+      <div class="grid3">
+        <div>
+          <label for="rate">속도</label>
+          <select id="rate">
+            <option value="0.88">0.88x</option>
+            <option value="1" selected>1.0x</option>
+            <option value="1.15">1.15x</option>
+            <option value="1.28">1.28x</option>
+          </select>
+        </div>
+        <div>
+          <label for="pitch">음높이</label>
+          <select id="pitch">
+            <option value="-3">-3</option>
+            <option value="0" selected>0</option>
+            <option value="2">+2</option>
+            <option value="4">+4</option>
+          </select>
+        </div>
+        <div>
+          <label for="voiceGap">문장 간격</label>
+          <select id="voiceGap">
+            <option value="0.08">0.08초</option>
+            <option value="0.2" selected>0.20초</option>
+            <option value="0.45">0.45초</option>
+          </select>
+        </div>
+      </div>
+
+      <label for="webhookUrl">Make.com 검수 대기열 웹훅 URL</label>
+      <input id="webhookUrl" type="text" placeholder="https://hook.eu2.make.com/...">
+    </div>
+  </div>
+
+</main>
+
+<!-- 하단 렌더링 액션 & 상태 바 -->
+<footer class="footer-bar">
   <div class="btns">
-    <button id="btnPhotoThumb" class="accent" type="button">🖼️ 내 사진으로 썸네일 제작</button>
-    <button id="btnAddPhotoCut" class="sub" type="button">➕ 영상에 사진 컷 추가</button>
+    <button id="btnTts" class="act sub" type="button">① AI 음성 생성</button>
+    <button id="btnListen" class="act sub" type="button" disabled>🔊 음성 미리듣기</button>
   </div>
+  <button id="btnMake" class="act big" type="button">② 최종 영상 렌더링 및 내보내기</button>
 
-  <div class="grid3">
-    <div>
-      <label for="photoStart">시작 초</label>
-      <input id="photoStart" type="number" min="0" max="3600" step="0.5" value="2">
-    </div>
-    <div>
-      <label for="photoDur">지속 초</label>
-      <input id="photoDur" type="number" min="0.5" max="60" step="0.5" value="2.5">
-    </div>
-    <div>
-      <label for="photoMode">표시 방식</label>
-      <select id="photoMode">
-        <option value="popup" selected>중앙 팝업</option>
-        <option value="full">전체 화면</option>
-        <option value="top">상단 카드</option>
-        <option value="bottom">하단 카드</option>
-      </select>
-    </div>
+  <div id="status"></div>
+  <div id="progressWrap"><div id="progressBar"></div></div>
+
+  <div id="result" class="panel" hidden>
+    <div class="panel-title"><span>렌더링 완료</span><span class="panel-badge">MP4 출력</span></div>
+    <video id="resultVideo" controls playsinline></video>
+    <button id="btnShare" class="act big" type="button">저장 / 공유 → 「비디오 저장」 선택</button>
+    <a id="dl" class="small" download="video.mp4">파일로 직접 내려받기</a>
   </div>
-  <div id="photoCutList"></div>
-</div>
-
-<div class="card">
-  <label for="hashtags" style="margin-top:0">5. 해시태그 썸네일 (자막 위치·크기 직접 조절) & 설명 생성</label>
-  <input id="hashtags" type="text" placeholder="예: #아이폰18프로맥스 #야경브이로그 #릴스추천 #쇼츠">
-
-  <div class="grid2">
-    <div>
-      <label for="thumbRatio">썸네일 비율</label>
-      <select id="thumbRatio">
-        <option value="9:16" selected>9:16 (릴스·쇼츠·틱톡·클립)</option>
-        <option value="16:9">16:9 (유튜브·블로그 가로)</option>
-        <option value="1:1">1:1 (인스타 피드 정사각)</option>
-      </select>
-    </div>
-    <div>
-      <label for="thumbTemplate">숏폼 썸네일 스타일</label>
-      <select id="thumbTemplate">
-        <option value="shorts_pop" selected>릴스·쇼츠 훅 팝업 (노란·네온 강조)</option>
-        <option value="editorial">매거진 화보형 (세련된 그라데이션)</option>
-        <option value="neon">트렌디 네온 글로우 (틱톡·테크)</option>
-        <option value="polaroid">감성 프레임 카드 (브이로그·클립)</option>
-      </select>
-    </div>
-  </div>
-
-  <div class="sub-box">
-    <div class="small" style="margin-top:0"><b>🎯 썸네일 자막 위치 & 크기 직접 조절</b></div>
-    <label for="thumbTextX">썸네일 자막 가로 위치(X): <span id="thumbTextXVal">50%</span></label>
-    <input id="thumbTextX" type="range" min="20" max="80" step="1" value="50">
-
-    <label for="thumbTextY">썸네일 자막 세로 위치(Y): <span id="thumbTextYVal">62%</span></label>
-    <input id="thumbTextY" type="range" min="15" max="88" step="1" value="62">
-
-    <label for="thumbTextScale">썸네일 자막 크기 배율: <span id="thumbTextScaleVal">1.00x</span></label>
-    <input id="thumbTextScale" type="range" min="0.6" max="1.6" step="0.05" value="1.0">
-  </div>
-
-  <div class="btns">
-    <button id="btnThumbByTags" class="accent" type="button">🔥 해시태그 맞춤 썸네일</button>
-    <button id="btnThumbFromVideo" class="sub" type="button">🎬 영상 장면 + 태그 썸네일</button>
-  </div>
-  <button id="btnGenCaptions" class="green big" type="button">✍️ 인스타·쇼츠·틱톡·네이버클립/블로그 설명 자동 작성</button>
-
-  <div id="thumbBox" hidden>
-    <img id="thumbImg" alt="생성된 썸네일">
-    <div class="check"><input id="includeThumbIntro" type="checkbox"><span>영상 앞부분(1.5초)에 썸네일 인트로로 넣기</span></div>
-    <button id="btnSaveThumb" class="sub big" type="button">썸네일 이미지 저장(PNG)</button>
-  </div>
-
-  <div id="captionBox" hidden>
-    <label for="captionOut">플랫폼별 자동 생성 설명 & 해시태그 (검수 후 수정 가능)</label>
-    <textarea id="captionOut" placeholder="여기에 인스타 릴스, 유튜브 쇼츠, 틱톡, 네이버 블로그·클립용 설명과 해시태그가 생성됩니다."></textarea>
-    <div class="btns">
-      <button id="btnCopyCaption" class="sub" type="button">📋 설명·해시태그 복사</button>
-      <button id="btnSendQueue" class="accent" type="button">🛡️ 검수 대기열로 보내기</button>
-    </div>
-  </div>
-</div>
-
-<div class="card">
-  <label style="margin-top:0">6. 출력 및 검수 모드 설정</label>
-  <div class="check"><input id="useTts" type="checkbox"><span>글을 음성(TTS)으로 읽기</span></div>
-  <div class="check"><input id="showSub" type="checkbox" checked><span>글을 화면에 자막으로 띄우기</span></div>
-  <div class="check"><input id="reviewGate" type="checkbox" checked><span>업로드 전 검수 모드(비공개/임시저장 우선)</span></div>
-  <label for="quality">화질 및 프레임</label>
-  <select id="quality">
-    <option value="1080_30" selected>1080p 30fps (FHD 고화질 · 랙 없이 가장 안정적)</option>
-    <option value="1080_60">1080p 60fps (FHD 초부드러움 · Pro Max 전용)</option>
-    <option value="720_30">720p 30fps (빠른 변환 · 용량 절약)</option>
-  </select>
-  <label for="orig">원본 소리</label>
-  <select id="orig">
-    <option value="0">끄기</option>
-    <option value="0.25" selected>작게</option>
-    <option value="1">그대로</option>
-  </select>
-</div>
-
-<div class="btns">
-  <button id="btnTts" type="button">① 음성 만들기</button>
-  <button id="btnListen" class="sub" type="button" disabled>음성 들어보기</button>
-</div>
-<button id="btnMake" type="button" class="big">② 영상 만들기</button>
-
-<div id="status"></div>
-<div id="progressWrap"><div id="progressBar"></div></div>
-
-<div id="result" class="card" hidden>
-  <video id="resultVideo" controls playsinline></video>
-  <button id="btnShare" type="button" class="big">저장 / 공유 → 「비디오 저장」 선택</button>
-  <a id="dl" class="small" download="video.mp4">파일로 내려받기</a>
-</div>
-
-<div class="small">영상을 만드는 동안에는 <b>화면을 켜둔 채</b> 이 화면에 머물러 주세요.</div>
+  <div class="small" style="text-align:center">렌더링 중에는 화면을 켜둔 채 이 창에 머물러 주세요.</div>
+</footer>
 
 <script>
 (function () {
 'use strict';
 
 var $ = function (id) { return document.getElementById(id); };
-
-function getGap() {
-  var v = parseFloat($('voiceGap').value);
-  return isFinite(v) && v >= 0 ? v : 0.2;
-}
-
 function lsGet(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
 function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
+// ---------- 탭 전환 ----------
+document.querySelectorAll('.tab-btn').forEach(function (btn) {
+  btn.onclick = function () {
+    document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
+    document.querySelectorAll('.tab-pane').forEach(function (p) { p.classList.remove('active'); });
+    btn.classList.add('active');
+    var target = $(btn.getAttribute('data-tab'));
+    if (target) target.classList.add('active');
+  };
+});
+
+// ---------- 1. 폰트 50종 정의 ----------
+var FONT_PRESETS = [
+  ['"Black Han Sans", sans-serif', '01. 검은고딕 (쇼츠·릴스 1순위 임팩트)', true],
+  ['"Do Hyeon", sans-serif', '02. 배민 도현체 (틱톡·예능 타이틀)', true],
+  ['"Gasoek One", sans-serif', '03. 가석원 (초강력 헤드라인)', true],
+  ['"Noto Sans KR", sans-serif', '04. 노토 산스 볼드 (표준 깔끔 고딕)', false],
+  ['"Jua", sans-serif', '05. 배민 주아체 (둥글둥글 귀염체)', true],
+  ['"Sunflower", sans-serif', '06. 해바라기 (트렌디 둥근 고딕)', true],
+  ['"Gugi", cursive', '07. 구기체 (레트로 둥근 그래픽)', true],
+  ['"Bagel Fat One", cursive', '08. 베이글 팻 원 (통통 팝업 타이틀)', true],
+  ['"Gamja Flower", cursive', '09. 감자꽃 (일상 브이로그 손글씨)', true],
+  ['"Gaegu", cursive', '10. 개구쟁이체 (귀여운 노트 손글씨)', true],
+  ['"Gowun Dodum", sans-serif', '11. 고운돋움 (감성 브이로그 고딕)', false],
+  ['"Gowun Batang", serif', '12. 고운바탕 (서정적 감성 명조)', false],
+  ['"Gothic A1", sans-serif', '13. 고딕 A1 블랙 (모던 스튜디오)', false],
+  ['"IBM Plex Sans KR", sans-serif', '14. IBM Plex KR (테크·정보 리뷰)', false],
+  ['"Nanum Gothic", sans-serif', '15. 나눔고딕 엑스트라볼드', false],
+  ['"Nanum Myeongjo", serif', '16. 나눔명조 볼드 (시네마·다큐)', false],
+  ['"Noto Serif KR", serif', '17. 노토 세리프 블랙 (고급 매거진)', false],
+  ['"Hahmlet", serif', '18. 함렛 볼드 (에디토리얼 세리프)', false],
+  ['"Song Myung", serif', '19. 송명체 (묵직한 전통 명조)', true],
+  ['"Grandiflora One", serif', '20. 능소화체 (우아한 캘리 명조)', true],
+  ['"Nanum Pen Script", cursive', '21. 나눔손글씨 펜 (자연스러운 필기)', true],
+  ['"Nanum Brush Script", cursive', '22. 나눔손글씨 붓 (역동적 붓글씨)', true],
+  ['"Yeon Sung", cursive', '23. 배민 연성체 (부드러운 붓펜)', true],
+  ['"Kirang Haerang", cursive', '24. 기랑해랑 (개성 만점 예능 자막)', true],
+  ['"Black And White Picture", sans-serif', '25. 흑백사진체 (감성 타이틀)', true],
+  ['"Cute Font", cursive', '26. 귀여운 폰트 (아기자기 자막)', true],
+  ['"Hi Melody", cursive', '27. 하이 멜로디 (산뜻한 손글씨)', true],
+  ['"Poor Story", cursive', '28. 서툰 이야기 (친근한 스토리텔링)', true],
+  ['"Single Day", cursive', '29. 싱글데이 (깔끔한 다이어리체)', true],
+  ['"Stylish", sans-serif', '30. 스타일리시 (세련된 둥근 획)', true],
+  ['"Orbit", sans-serif', '31. 오르빗 (미래지향·IT 숏폼)', false],
+  ['"Moirai One", cursive', '32. 모이라이 원 (독특한 라인 아트)', true],
+  ['"Dokdo", cursive', '33. 독도체 (거친 붓터치 강조)', true],
+  ['"East Sea Dokdo", cursive', '34. 동해독도체 (강렬한 캘리그라피)', true],
+  ['"Nanum Gothic Coding", monospace', '35. 나눔고딕 코딩 (숫자·스펙 표기)', false],
+  ['"Anton", sans-serif', '36. Anton (영문 숏폼 임팩트 1위)', true],
+  ['"Bebas Neue", sans-serif', '37. Bebas Neue (시네마·트레일러 영문)', true],
+  ['"Oswald", sans-serif', '38. Oswald Bold (뉴스·스포츠 영문)', false],
+  ['"Montserrat", sans-serif', '39. Montserrat Black (모던 릴스 영문)', false],
+  ['"Poppins", sans-serif', '40. Poppins ExtraBold (트렌디 영문)', false],
+  ['"Rubik Mono One", sans-serif', '41. Rubik Mono (와이드 펀치 영문)', true],
+  ['"Russo One", sans-serif', '42. Russo One (게이밍·테크 영문)', true],
+  ['"Bangers", cursive', '43. Bangers (코믹·팝아트 효과음)', true],
+  ['"Permanent Marker", cursive', '44. Permanent Marker (마카펜 강조)', true],
+  ['"Fredoka", sans-serif', '45. Fredoka Bold (버블 둥근 영문)', false],
+  ['"Righteous", cursive', '46. Righteous (네온·레트로 영문)', true],
+  ['"Teko", sans-serif', '47. Teko Bold (슬림 하이타이틀)', false],
+  ['"Playfair Display", serif', '48. Playfair Display (패션·뷰티 영문)', false],
+  ['"Pacifico", cursive', '49. Pacifico (브이로그 스크립트 영문)', true],
+  ['"Apple SD Gothic Neo", "Noto Sans KR", sans-serif', '50. 애플 산돌고딕 Neo (iOS 기본 시스템)', false]
+];
+
+var THIN_FONT_REGEX = new RegExp(
+  FONT_PRESETS.filter(function (f) { return f[2]; }).map(function (f) {
+    var m = f[0].match(/"([^"]+)"/);
+    return m ? m[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') : '';
+  }).filter(Boolean).join('|')
+);
+
+function initFontSelect() {
+  var sel = $('fontFamily');
+  sel.innerHTML = '';
+  FONT_PRESETS.forEach(function (f) {
+    var opt = document.createElement('option');
+    opt.value = f[0];
+    opt.textContent = f[1];
+    sel.appendChild(opt);
+  });
+}
+initFontSelect();
+
+// ---------- 2. 자막 색상 & 숏폼 강조 스타일 50종 정의 ----------
+var SUB_STYLES = [
+  // 1~15: 테두리(스트로크) 계열
+  { id: 's01', name: '01. 클래식 화이트 + 블랙 테두리', type: 'stroke', fill: '#ffffff', stroke: '#000000', sw: 0.22 },
+  { id: 's02', name: '02. 쇼츠 옐로우 + 블랙 테두리', type: 'stroke', fill: '#fde047', stroke: '#000000', sw: 0.24 },
+  { id: 's03', name: '03. 사이버 시안 + 딥네이비 테두리', type: 'stroke', fill: '#22d3ee', stroke: '#082f49', sw: 0.24 },
+  { id: 's04', name: '04. 핫핑크 + 블랙 테두리', type: 'stroke', fill: '#f472b6', stroke: '#000000', sw: 0.24 },
+  { id: 's05', name: '05. 네온 라임 + 다크그린 테두리', type: 'stroke', fill: '#a3e635', stroke: '#052e16', sw: 0.24 },
+  { id: 's06', name: '06. 비비드 오렌지 + 블랙 테두리', type: 'stroke', fill: '#fb923c', stroke: '#000000', sw: 0.24 },
+  { id: 's07', name: '07. 퓨어 레드 + 화이트 외곽선', type: 'stroke', fill: '#ef4444', stroke: '#ffffff', sw: 0.22 },
+  { id: 's08', name: '08. 로열 블루 + 화이트 외곽선', type: 'stroke', fill: '#2563eb', stroke: '#ffffff', sw: 0.22 },
+  { id: 's09', name: '09. 딥 퍼플 + 화이트 외곽선', type: 'stroke', fill: '#7c3aed', stroke: '#ffffff', sw: 0.22 },
+  { id: 's10', name: '10. 블랙 글씨 + 화이트 두꺼운 테두리', type: 'stroke', fill: '#09090b', stroke: '#ffffff', sw: 0.26 },
+  { id: 's11', name: '11. 민트 파스텔 + 차콜 테두리', type: 'stroke', fill: '#6ee7b7', stroke: '#18181b', sw: 0.22 },
+  { id: 's12', name: '12. 라벤더 + 딥퍼플 테두리', type: 'stroke', fill: '#d8b4fe', stroke: '#2e1065', sw: 0.22 },
+  { id: 's13', name: '13. 크림 베이지 + 브라운 테두리', type: 'stroke', fill: '#fef3c7', stroke: '#451a03', sw: 0.22 },
+  { id: 's14', name: '14. 코랄 피치 + 다크와인 테두리', type: 'stroke', fill: '#fda4af', stroke: '#4c0519', sw: 0.22 },
+  { id: 's15', name: '15. 메탈 실버 + 블랙 울트라 테두리', type: 'stroke', fill: '#e2e8f0', stroke: '#000000', sw: 0.28 },
+
+  // 16~30: 하이라이트 박스(배경 라운드) 계열
+  { id: 's16', name: '16. 블랙 텍스트 + 옐로우 하이라이트 박스', type: 'box', fill: '#09090b', bg: 'rgba(250,204,21,0.96)', radius: 0.24 },
+  { id: 's17', name: '17. 화이트 텍스트 + 반투명 블랙 박스', type: 'box', fill: '#ffffff', bg: 'rgba(0,0,0,0.78)', radius: 0.24 },
+  { id: 's18', name: '18. 화이트 텍스트 + 긴급 레드 박스', type: 'box', fill: '#ffffff', bg: 'rgba(220,38,38,0.94)', radius: 0.24 },
+  { id: 's19', name: '19. 화이트 텍스트 + 코발트 블루 박스', type: 'box', fill: '#ffffff', bg: 'rgba(37,99,235,0.94)', radius: 0.24 },
+  { id: 's20', name: '20. 화이트 텍스트 + 바이올렛 퍼플 박스', type: 'box', fill: '#ffffff', bg: 'rgba(124,58,237,0.94)', radius: 0.24 },
+  { id: 's21', name: '21. 블랙 텍스트 + 네온 민트 박스', type: 'box', fill: '#022c22', bg: 'rgba(52,211,153,0.95)', radius: 0.24 },
+  { id: 's22', name: '22. 블랙 텍스트 + 화이트 클린 박스', type: 'box', fill: '#0f172a', bg: 'rgba(255,255,255,0.94)', radius: 0.24 },
+  { id: 's23', name: '23. 옐로우 텍스트 + 솔리드 블랙 박스', type: 'box', fill: '#fde047', bg: 'rgba(9,9,11,0.94)', radius: 0.20 },
+  { id: 's24', name: '24. 화이트 텍스트 + 핫핑크 포인트 박스', type: 'box', fill: '#ffffff', bg: 'rgba(219,39,119,0.94)', radius: 0.24 },
+  { id: 's25', name: '25. 화이트 텍스트 + 딥오렌지 박스', type: 'box', fill: '#ffffff', bg: 'rgba(234,88,12,0.94)', radius: 0.24 },
+  { id: 's26', name: '26. 시안 텍스트 + 딥네이비 박스', type: 'box', fill: '#67e8f9', bg: 'rgba(8,47,73,0.92)', radius: 0.24 },
+  { id: 's27', name: '27. 브라운 텍스트 + 크림 라떼 박스', type: 'box', fill: '#451a03', bg: 'rgba(254,243,199,0.95)', radius: 0.28 },
+  { id: 's28', name: '28. 화이트 텍스트 + 에메랄드 그린 박스', type: 'box', fill: '#ffffff', bg: 'rgba(5,150,105,0.94)', radius: 0.24 },
+  { id: 's29', name: '29. 핑크 텍스트 + 다크와인 박스', type: 'box', fill: '#fbcfe8', bg: 'rgba(80,7,36,0.92)', radius: 0.24 },
+  { id: 's30', name: '30. 블랙 텍스트 + 파스텔 스카이 박스', type: 'box', fill: '#0c4a6e', bg: 'rgba(186,230,253,0.95)', radius: 0.24 },
+
+  // 31~38: 캡슐 알약 배지(Pill) & 보더 박스 계열
+  { id: 's31', name: '31. 캡슐 알약 — 블랙 배경 + 옐로우 테두리', type: 'pill', fill: '#fde047', bg: 'rgba(9,9,11,0.9)', border: '#fde047' },
+  { id: 's32', name: '32. 캡슐 알약 — 화이트 배경 + 블루 테두리', type: 'pill', fill: '#1e3a8a', bg: 'rgba(255,255,255,0.95)', border: '#3b82f6' },
+  { id: 's33', name: '33. 캡슐 알약 — 네온 퍼플 + 시안 테두리', type: 'pill', fill: '#ffffff', bg: 'rgba(46,16,101,0.9)', border: '#22d3ee' },
+  { id: 's34', name: '34. 캡슐 알약 — 레드 경고 배지', type: 'pill', fill: '#ffffff', bg: 'rgba(185,28,28,0.95)', border: '#fca5a5' },
+  { id: 's35', name: '35. 방송 자막바 — 다크 슬레이트 + 골드 보더', type: 'box_border', fill: '#ffffff', bg: 'rgba(15,23,42,0.9)', border: '#f59e0b' },
+  { id: 's36', name: '36. 방송 자막바 — 화이트 + 블랙 보더', type: 'box_border', fill: '#09090b', bg: 'rgba(255,255,255,0.95)', border: '#09090b' },
+  { id: 's37', name: '37. 방송 자막바 — 딥그린 + 라임 보더', type: 'box_border', fill: '#ecfccb', bg: 'rgba(6,78,59,0.92)', border: '#a3e635' },
+  { id: 's38', name: '38. 방송 자막바 — 핑크 + 화이트 보더', type: 'box_border', fill: '#ffffff', bg: 'rgba(190,24,93,0.92)', border: '#ffffff' },
+
+  // 39~45: 네온 글로우 & 3D 입체 섀도우 계열
+  { id: 's39', name: '39. 네온 글로우 — 사이버 시안 발광', type: 'neon', fill: '#e0f2fe', glow: '#06b6d4' },
+  { id: 's40', name: '40. 네온 글로우 — 마젠타 핑크 발광', type: 'neon', fill: '#fce7f3', glow: '#ec4899' },
+  { id: 's41', name: '41. 네온 글로우 — 일렉트릭 라임 발광', type: 'neon', fill: '#f7fee7', glow: '#84cc16' },
+  { id: 's42', name: '42. 네온 글로우 — 골드 앰버 발광', type: 'neon', fill: '#fef3c7', glow: '#f59e0b' },
+  { id: 's43', name: '43. 3D 입체 팝 — 화이트 + 딥블랙 쉐도우', type: 'shadow3d', fill: '#ffffff', shadow: '#000000', stroke: '#000000' },
+  { id: 's44', name: '44. 3D 입체 팝 — 옐로우 + 레드 하드쉐도우', type: 'shadow3d', fill: '#fde047', shadow: '#dc2626', stroke: '#09090b' },
+  { id: 's45', name: '45. 3D 입체 팝 — 시안 + 퍼플 하드쉐도우', type: 'shadow3d', fill: '#67e8f9', shadow: '#7c3aed', stroke: '#09090b' },
+
+  // 46~50: 그라데이션 & 시네마 특수 계열
+  { id: 's46', name: '46. 선셋 그라데이션 (골드→코랄)', type: 'grad', c1: '#fde047', c2: '#f43f5e', stroke: '#09090b' },
+  { id: 's47', name: '47. 오션 그라데이션 (시안→블루)', type: 'grad', c1: '#67e8f9', c2: '#3b82f6', stroke: '#09090b' },
+  { id: 's48', name: '48. 오로라 그라데이션 (민트→퍼플)', type: 'grad', c1: '#6ee7b7', c2: '#c084fc', stroke: '#09090b' },
+  { id: 's49', name: '49. 영화 자막 스타일 (소프트 섀도우 무테두리)', type: 'cinema_clean', fill: '#f8fafc' },
+  { id: 's50', name: '50. 다큐멘터리 밑줄 강조 바 스타일', type: 'underline_bar', fill: '#ffffff', bar: '#3b82f6' }
+];
+
+var SUB_STYLE_MAP = {};
+SUB_STYLES.forEach(function (s) { SUB_STYLE_MAP[s.id] = s; });
+
+function initSubStyleSelect() {
+  var sel = $('subStyle');
+  sel.innerHTML = '';
+  SUB_STYLES.forEach(function (s) {
+    var opt = document.createElement('option');
+    opt.value = s.id;
+    opt.textContent = s.name;
+    sel.appendChild(opt);
+  });
+}
+initSubStyleSelect();
+
+// ---------- 3. 자막 등장 애니메이션 스타일 50종 정의 ----------
+var SUB_ANIMS = [
+  ['a01', '01. 팝업 바운스 (릴스·틱톡 표준 통통)'],
+  ['a02', '02. 스냅 줌인 (쇼츠 훅 펀치)'],
+  ['a03', '03. 스냅 줌아웃 (작게 시작해 확대)'],
+  ['a04', '04. 부드러운 페이드 인'],
+  ['a05', '05. 고정 (무모션 · 최고속)'],
+  ['a06', '06. 아래에서 위로 슬라이드 업'],
+  ['a07', '07. 위에서 아래로 슬라이드 다운'],
+  ['a08', '08. 왼쪽에서 오른쪽 슬라이드'],
+  ['a09', '09. 오른쪽에서 왼쪽 슬라이드'],
+  ['a10', '10. 바운스 슬라이드 업 (탄성 상승)'],
+  ['a11', '11. 바운스 슬라이드 다운 (탄성 하강)'],
+  ['a12', '12. 좌측 탄성 오버슈트 인'],
+  ['a13', '13. 우측 탄성 오버슈트 인'],
+  ['a14', '14. 엘라스틱 젤리 바운스'],
+  ['a15', '15. 쾅! 쿵 찍히는 임팩트 드롭'],
+  ['a16', '16. 가로 펼침 (Horizontal Expand)'],
+  ['a17', '17. 세로 펼침 (Vertical Unfold)'],
+  ['a18', '18. 회전 틸트 팝 (살짝 기울며 등장)'],
+  ['a19', '19. 반대 회전 틸트 팝'],
+  ['a20', '20. 360도 스핀 줌인'],
+  ['a21', '21. 플립 X (위아래 뒤집기)'],
+  ['a22', '22. 플립 Y (좌우 뒤집기)'],
+  ['a23', '23. 좌우 흔들림 쉐이크 등장'],
+  ['a24', '24. 경고 진동 바이브 등장'],
+  ['a25', '25. 하트비트 두근두근 펄스'],
+  ['a26', '26. 타자기 와이프 (왼쪽→오른쪽 열림)'],
+  ['a27', '27. 역방향 와이프 (오른쪽→왼쪽 열림)'],
+  ['a28', '28. 센터 오픈 와이프 (가운데서 양옆으로)'],
+  ['a29', '29. 커튼 상하 오픈 와이프'],
+  ['a30', '30. 대각선 좌상단→우하단 슬라이드'],
+  ['a31', '31. 대각선 우상단→좌하단 슬라이드'],
+  ['a32', '32. 대각선 좌하단→우상단 점프'],
+  ['a33', '33. 대각선 우하단→좌상단 점프'],
+  ['a34', '34. 시네마틱 슬로우 줌인'],
+  ['a35', '35. 시네마틱 슬로우 줌아웃'],
+  ['a36', '36. 시계추 스윙 등장'],
+  ['a37', '37. 스프링 바운스 Y (통통 튀기)'],
+  ['a38', '38. 워블 젤리 흔들림'],
+  ['a39', '39. 글리치 텔레포트 스냅'],
+  ['a40', '40. 플래시 점멸 등장'],
+  ['a41', '41. 초고속 로켓 슛인 (좌→우)'],
+  ['a42', '42. 초고속 로켓 슛인 (우→좌)'],
+  ['a43', '43. 엘리베이터 라이즈 + 페이드'],
+  ['a44', '44. 드롭 + 틸트 착지'],
+  ['a45', '45. 스쿼시 & 스트레치 (만화 탄성)'],
+  ['a46', '46. 주사위 턴 팝인'],
+  ['a47', '47. 미니멀 소프트 블러 페이드'],
+  ['a48', '48. 네온 깜빡임 점등'],
+  ['a49', '49. 리듬 펌프 (등장 후 미세 박자)'],
+  ['a50', '50. 웨이브 플로팅 (둥실둥실 부유)']
+];
+
+function initSubAnimSelect() {
+  var sel = $('subAnim');
+  sel.innerHTML = '';
+  SUB_ANIMS.forEach(function (a) {
+    var opt = document.createElement('option');
+    opt.value = a[0];
+    opt.textContent = a[1];
+    sel.appendChild(opt);
+  });
+}
+initSubAnimSelect();
+
+// ---------- 4. 상태 변수 & 저장 복원 ----------
 var ctx = null;
 var videoEl = null;
 var videoUrl = null;
@@ -439,24 +828,20 @@ var resultBlob = null;
 var resultUrl = null;
 var thumbDataUrl = null;
 var thumbImgEl = null;
-
 var currentPhotoImg = null;
 var currentPhotoName = '';
 var photoCuts = [];
 
+function getGap() {
+  var v = parseFloat($('voiceGap').value);
+  return isFinite(v) && v >= 0 ? v : 0.2;
+}
 function setStatus(t) { $('status').textContent = t; }
 function setProgress(pct) {
-  var wrap = $('progressWrap');
-  var bar = $('progressBar');
-  if (pct === null) {
-    wrap.style.display = 'none';
-    bar.style.width = '0%';
-  } else {
-    wrap.style.display = 'block';
-    bar.style.width = Math.max(0, Math.min(100, pct)) + '%';
-  }
+  var wrap = $('progressWrap'), bar = $('progressBar');
+  if (pct === null) { wrap.style.display = 'none'; bar.style.width = '0%'; }
+  else { wrap.style.display = 'block'; bar.style.width = Math.max(0, Math.min(100, pct)) + '%'; }
 }
-
 function getCtx() {
   if (!ctx) {
     var AC = window.AudioContext || window.webkitAudioContext;
@@ -465,25 +850,12 @@ function getCtx() {
   }
   return ctx;
 }
-
-function isThinFont(family) {
-  return /Black Han Sans|Do Hyeon|Jua|Sunflower|Gamja Flower|Nanum Pen Script/.test(family);
-}
-
 function makeFontStr(size, family) {
-  var weight = isThinFont(family) ? '400' : '800';
+  var weight = THIN_FONT_REGEX.test(family) ? '400' : '800';
   return weight + ' ' + Math.round(size) + 'px ' + family;
 }
 
-// ---------- 저장된 커스텀 Google Fonts 복원 ----------
-function loadSavedGoogleFonts() {
-  var savedList = [];
-  try { savedList = JSON.parse(lsGet('gcustomfonts', '[]')) || []; } catch (e) { savedList = []; }
-  savedList.forEach(function (fname) {
-    appendGoogleFontOption(fname, false);
-  });
-}
-
+// 커스텀 Google Fonts 복원 & 추가
 function appendGoogleFontOption(fname, selectIt) {
   var clean = (fname || '').replace(/['"]/g, '').trim();
   if (!clean) return;
@@ -510,16 +882,19 @@ function appendGoogleFontOption(fname, selectIt) {
   }
 }
 
+(function loadSavedGoogleFonts() {
+  var list = [];
+  try { list = JSON.parse(lsGet('gcustomfonts', '[]')) || []; } catch (e) { list = []; }
+  list.forEach(function (f) { appendGoogleFontOption(f, false); });
+})();
+
 $('btnAddGoogleFont').onclick = function () {
   var raw = $('customGoogleFontName').value.trim();
   if (!raw) { setStatus('추가할 Google Fonts 이름을 입력해 주세요.'); return; }
   appendGoogleFontOption(raw, true);
   var list = [];
   try { list = JSON.parse(lsGet('gcustomfonts', '[]')) || []; } catch (e) { list = []; }
-  if (list.indexOf(raw) === -1) {
-    list.push(raw);
-    lsSet('gcustomfonts', JSON.stringify(list));
-  }
+  if (list.indexOf(raw) === -1) { list.push(raw); lsSet('gcustomfonts', JSON.stringify(list)); }
   $('customGoogleFontName').value = '';
   setStatus('폰트 "' + raw + '"를 추가했어요!');
 };
@@ -548,14 +923,21 @@ $('customFontFile').onchange = async function () {
   }
 };
 
-// ---------- 설정 저장 ----------
-loadSavedGoogleFonts();
-$('fontFamily').value = lsGet('gfont', $('fontFamily').value);
+// 설정값 복원
+var savedFont = lsGet('gfont', '');
+if (savedFont) $('fontFamily').value = savedFont;
+if (!$('fontFamily').value) $('fontFamily').selectedIndex = 0;
+
+var savedStyle = lsGet('gsubstyle', 's01');
+$('subStyle').value = SUB_STYLE_MAP[savedStyle] ? savedStyle : 's01';
+
+var savedAnim = lsGet('gsubanim', 'a01');
+$('subAnim').value = savedAnim;
+if (!$('subAnim').value) $('subAnim').selectedIndex = 0;
+
 $('fontSizeRange').value = lsGet('gfsize_pct', '6.0');
 $('subPosXRange').value = lsGet('gsubposx_pct', '50');
 $('subPosYRange').value = lsGet('gsubposy_pct', '78');
-$('subStyle').value = lsGet('gsubstyle', 'white_stroke');
-$('subAnim').value = lsGet('gsubanim', 'bounce');
 $('videoEffect').value = lsGet('geffect', 'none');
 $('pitch').value = lsGet('gpitch', '0');
 $('voiceGap').value = lsGet('ggap', '0.2');
@@ -563,15 +945,14 @@ $('webhookUrl').value = lsGet('gwebhook', '');
 $('thumbTextX').value = lsGet('gthumbx', '50');
 $('thumbTextY').value = lsGet('gthumby', '62');
 $('thumbTextScale').value = lsGet('gthumbscale', '1.0');
+$('apikey').value = lsGet('gkey', '');
+$('rate').value = lsGet('grate', '1');
 
 function getFontSizeRatio() { return (parseFloat($('fontSizeRange').value) || 6.0) / 100; }
 function getSubPosXRatio() { return (parseFloat($('subPosXRange').value) || 50) / 100; }
 function getSubPosYRatio() { return (parseFloat($('subPosYRange').value) || 78) / 100; }
 
 function updateSettingsAndLive() {
-  var ff = $('fontFamily').value;
-  var st = $('subStyle').value;
-  var anim = $('subAnim').value;
   var szPct = parseFloat($('fontSizeRange').value) || 6.0;
   var pxPct = parseFloat($('subPosXRange').value) || 50;
   var pyPct = parseFloat($('subPosYRange').value) || 78;
@@ -586,12 +967,15 @@ function updateSettingsAndLive() {
   $('thumbTextYVal').textContent = Math.round(tyPct) + '%';
   $('thumbTextScaleVal').textContent = tScale.toFixed(2) + 'x';
 
-  lsSet('gfont', ff);
+  var q = $('quality').value;
+  $('resBadge').textContent = (q === '720_30' ? '720×1280 · 30fps' : (q === '1080_60' ? '1080×1920 · 60fps' : '1080×1920 · 30fps'));
+
+  lsSet('gfont', $('fontFamily').value);
   lsSet('gfsize_pct', String(szPct));
   lsSet('gsubposx_pct', String(pxPct));
   lsSet('gsubposy_pct', String(pyPct));
-  lsSet('gsubstyle', st);
-  lsSet('gsubanim', anim);
+  lsSet('gsubstyle', $('subStyle').value);
+  lsSet('gsubanim', $('subAnim').value);
   lsSet('geffect', $('videoEffect').value);
   lsSet('gpitch', $('pitch').value);
   lsSet('ggap', $('voiceGap').value);
@@ -607,30 +991,48 @@ function updateSettingsAndLive() {
   'fontFamily', 'fontSizeRange', 'subPosXRange', 'subPosYRange',
   'subStyle', 'subAnim', 'videoEffect', 'pitch', 'voiceGap',
   'webhookUrl', 'thumbTextX', 'thumbTextY', 'thumbTextScale',
-  'title', 'subDelay', 'showSub', 'includeThumbIntro'
+  'title', 'subDelay', 'showSub', 'includeThumbIntro', 'quality'
 ].forEach(function (id) {
   $(id).addEventListener('input', updateSettingsAndLive);
   $(id).addEventListener('change', updateSettingsAndLive);
 });
 
+$('apikey').addEventListener('change', function () { lsSet('gkey', $('apikey').value.trim()); });
+$('rate').addEventListener('change', function () { lsSet('grate', $('rate').value); });
+$('voice').addEventListener('change', function () { lsSet('gvoice', $('voice').value); });
+
+// ---------- 5. 도형 & 텍스트 스타일 렌더러 (50종) ----------
 function roundRect(g, x, y, w, h, r) {
+  var rad = Math.min(r, w / 2, h / 2);
   g.beginPath();
-  g.moveTo(x + r, y);
-  g.arcTo(x + w, y, x + w, y + h, r);
-  g.arcTo(x + w, y + h, x, y + h, r);
-  g.arcTo(x, y + h, x, y, r);
-  g.arcTo(x, y, x + w, y, r);
+  g.moveTo(x + rad, y);
+  g.arcTo(x + w, y, x + w, y + h, rad);
+  g.arcTo(x + w, y + h, x, y + h, rad);
+  g.arcTo(x, y + h, x, y, rad);
+  g.arcTo(x, y, x + w, y, rad);
   g.closePath();
 }
 
-// ---------- 실시간 미리보기 엔진 ----------
-var liveRafId = null;
-var liveDragging = false;
+function wrapText(g, text, fontStr, maxW) {
+  g.font = fontStr;
+  var out = [], cur = '';
+  for (var ch of text) {
+    if (cur && g.measureText(cur + ch).width > maxW) {
+      out.push(cur.trim());
+      cur = (ch === ' ') ? '' : ch;
+    } else {
+      cur += ch;
+    }
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+}
 
-function drawTextDirect(g, W, H, text, size, x, y, bottomAnchored, fontFamily, subStyle) {
+function drawTextDirect(g, W, H, text, size, x, y, bottomAnchored, fontFamily, styleId) {
+  var st = SUB_STYLE_MAP[styleId] || SUB_STYLES[0];
   var fontStr = makeFontStr(size, fontFamily);
   var lines = wrapText(g, text, fontStr, W * 0.84);
-  var lh = size * 1.35;
+  var lh = size * 1.38;
   g.font = fontStr;
   g.textAlign = 'center';
   g.textBaseline = 'middle';
@@ -640,34 +1042,349 @@ function drawTextDirect(g, W, H, text, size, x, y, bottomAnchored, fontFamily, s
 
   lines.forEach(function (ln, i) {
     var cy = startY + i * lh;
-    if (subStyle === 'white_box' || subStyle === 'yellow_box' || subStyle === 'neon_cyan' || subStyle === 'red_alert') {
-      var tw = g.measureText(ln).width;
-      var padX = Math.round(size * 0.44);
+    var tw = g.measureText(ln).width;
+
+    if (st.type === 'box' || st.type === 'pill' || st.type === 'box_border') {
+      var padX = Math.round(size * (st.type === 'pill' ? 0.58 : 0.44));
       var padY = Math.round(size * 0.24);
       var boxW = tw + padX * 2;
       var boxH = size + padY * 2;
+      var rad = st.type === 'pill' ? boxH / 2 : Math.round(size * (st.radius || 0.22));
 
-      if (subStyle === 'yellow_box') g.fillStyle = 'rgba(250, 204, 21, 0.96)';
-      else if (subStyle === 'neon_cyan') g.fillStyle = 'rgba(8, 47, 73, 0.78)';
-      else if (subStyle === 'red_alert') g.fillStyle = 'rgba(220, 38, 38, 0.92)';
-      else g.fillStyle = 'rgba(0, 0, 0, 0.74)';
-
-      roundRect(g, x - boxW / 2, cy - boxH / 2, boxW, boxH, Math.round(size * 0.25));
+      g.save();
+      g.fillStyle = st.bg;
+      roundRect(g, x - boxW / 2, cy - boxH / 2, boxW, boxH, rad);
       g.fill();
+      if (st.border) {
+        g.lineWidth = Math.max(2, Math.round(size * 0.07));
+        g.strokeStyle = st.border;
+        g.stroke();
+      }
+      g.restore();
 
-      if (subStyle === 'yellow_box') g.fillStyle = '#111827';
-      else if (subStyle === 'neon_cyan') g.fillStyle = '#67e8f9';
-      else g.fillStyle = '#ffffff';
+      g.fillStyle = st.fill;
+      g.fillText(ln, x, cy);
+    } else if (st.type === 'neon') {
+      g.save();
+      g.shadowColor = st.glow;
+      g.shadowBlur = Math.round(size * 0.45);
+      g.lineWidth = Math.max(2, Math.round(size * 0.08));
+      g.strokeStyle = st.glow;
+      g.strokeText(ln, x, cy);
+      g.fillStyle = st.fill;
+      g.fillText(ln, x, cy);
+      g.fillText(ln, x, cy);
+      g.restore();
+    } else if (st.type === 'shadow3d') {
+      var off = Math.max(3, Math.round(size * 0.11));
+      g.fillStyle = st.shadow;
+      g.fillText(ln, x + off, cy + off);
+      g.lineWidth = Math.max(3, Math.round(size * 0.18));
+      g.strokeStyle = st.stroke;
+      g.strokeText(ln, x, cy);
+      g.fillStyle = st.fill;
+      g.fillText(ln, x, cy);
+    } else if (st.type === 'grad') {
+      var grad = g.createLinearGradient(x - tw / 2, cy - size / 2, x + tw / 2, cy + size / 2);
+      grad.addColorStop(0, st.c1);
+      grad.addColorStop(1, st.c2);
+      g.lineWidth = Math.max(4, Math.round(size * 0.22));
+      g.strokeStyle = st.stroke;
+      g.strokeText(ln, x, cy);
+      g.fillStyle = grad;
+      g.fillText(ln, x, cy);
+    } else if (st.type === 'cinema_clean') {
+      g.save();
+      g.shadowColor = 'rgba(0,0,0,0.92)';
+      g.shadowBlur = Math.round(size * 0.28);
+      g.shadowOffsetY = Math.max(2, Math.round(size * 0.06));
+      g.fillStyle = st.fill;
+      g.fillText(ln, x, cy);
+      g.restore();
+    } else if (st.type === 'underline_bar') {
+      var barW = tw + Math.round(size * 0.3);
+      var barH = Math.max(4, Math.round(size * 0.16));
+      g.fillStyle = st.bar;
+      roundRect(g, x - barW / 2, cy + size * 0.42, barW, barH, barH / 2);
+      g.fill();
+      g.lineWidth = Math.max(3, Math.round(size * 0.18));
+      g.strokeStyle = '#09090b';
+      g.strokeText(ln, x, cy);
+      g.fillStyle = st.fill;
       g.fillText(ln, x, cy);
     } else {
-      g.lineWidth = Math.max(3, Math.round(size / 4.5));
-      g.strokeStyle = 'rgba(0,0,0,0.94)';
-      g.fillStyle = (subStyle === 'yellow_stroke') ? '#fde047' : '#ffffff';
+      // 기본 stroke 계열
+      g.lineWidth = Math.max(4, Math.round(size * (st.sw || 0.22)));
+      g.strokeStyle = st.stroke || '#000000';
+      g.fillStyle = st.fill || '#ffffff';
       g.strokeText(ln, x, cy);
       g.fillText(ln, x, cy);
     }
   });
 }
+
+// ---------- 6. 자막 등장 애니메이션 50종 키프레임 엔진 ----------
+function getAnimTransform(dt, animId, W, H) {
+  var out = { scaleX: 1, scaleY: 1, dx: 0, dy: 0, rot: 0, alpha: 1, clipMode: 'none', clipProg: 1 };
+  if (animId === 'a05' || dt < 0) return out;
+
+  var d = 0.26;
+  var p = Math.min(1, dt / d);
+  var easeOut = 1 - Math.pow(1 - p, 3);
+  var backOut = 1 + 2.5 * Math.pow(p - 1, 3) + 1.5 * Math.pow(p - 1, 2);
+
+  switch (animId) {
+    case 'a01': // 팝업 바운스
+      out.scaleX = out.scaleY = backOut;
+      out.alpha = Math.min(1, p * 3);
+      break;
+    case 'a02': // 스냅 줌인
+      out.scaleX = out.scaleY = 1.28 - 0.28 * easeOut;
+      out.alpha = Math.min(1, p * 2.5);
+      break;
+    case 'a03': // 스냅 줌아웃
+      out.scaleX = out.scaleY = 0.55 + 0.45 * easeOut;
+      out.alpha = easeOut;
+      break;
+    case 'a04': // 부드러운 페이드 인
+      out.alpha = easeOut;
+      break;
+    case 'a06': // 아래에서 위로 슬라이드 업
+      out.dy = (1 - easeOut) * (H * 0.05);
+      out.alpha = easeOut;
+      break;
+    case 'a07': // 위에서 아래로 슬라이드 다운
+      out.dy = -(1 - easeOut) * (H * 0.05);
+      out.alpha = easeOut;
+      break;
+    case 'a08': // 좌->우 슬라이드
+      out.dx = -(1 - easeOut) * (W * 0.14);
+      out.alpha = easeOut;
+      break;
+    case 'a09': // 우->좌 슬라이드
+      out.dx = (1 - easeOut) * (W * 0.14);
+      out.alpha = easeOut;
+      break;
+    case 'a10': // 바운스 슬라이드 업
+      out.dy = (1 - backOut) * (H * 0.055);
+      out.alpha = Math.min(1, p * 2.5);
+      break;
+    case 'a11': // 바운스 슬라이드 다운
+      out.dy = -(1 - backOut) * (H * 0.055);
+      out.alpha = Math.min(1, p * 2.5);
+      break;
+    case 'a12': // 좌측 탄성 오버슈트
+      out.dx = -(1 - backOut) * (W * 0.16);
+      out.alpha = Math.min(1, p * 2.5);
+      break;
+    case 'a13': // 우측 탄성 오버슈트
+      out.dx = (1 - backOut) * (W * 0.16);
+      out.alpha = Math.min(1, p * 2.5);
+      break;
+    case 'a14': // 엘라스틱 젤리 바운스
+      var el = p < 1 ? (1 - Math.cos(p * Math.PI * 3) * Math.exp(-p * 4.5)) : 1;
+      out.scaleX = el;
+      out.scaleY = el;
+      out.alpha = Math.min(1, p * 3);
+      break;
+    case 'a15': // 쾅! 임팩트 드롭
+      out.scaleX = out.scaleY = p < 1 ? (1.85 - 0.85 * Math.pow(p, 2)) : 1;
+      out.alpha = Math.min(1, p * 4);
+      break;
+    case 'a16': // 가로 펼침
+      out.scaleX = Math.max(0.05, easeOut);
+      out.alpha = easeOut;
+      break;
+    case 'a17': // 세로 펼침
+      out.scaleY = Math.max(0.05, easeOut);
+      out.alpha = easeOut;
+      break;
+    case 'a18': // 회전 틸트 팝
+      out.rot = (1 - backOut) * (-0.18);
+      out.scaleX = out.scaleY = backOut;
+      out.alpha = Math.min(1, p * 3);
+      break;
+    case 'a19': // 반대 회전 틸트 팝
+      out.rot = (1 - backOut) * 0.18;
+      out.scaleX = out.scaleY = backOut;
+      out.alpha = Math.min(1, p * 3);
+      break;
+    case 'a20': // 360도 스핀 줌인
+      out.rot = (1 - easeOut) * Math.PI * 2;
+      out.scaleX = out.scaleY = easeOut;
+      out.alpha = easeOut;
+      break;
+    case 'a21': // 플립 X
+      out.scaleY = Math.cos((1 - easeOut) * Math.PI * 0.5);
+      out.alpha = easeOut;
+      break;
+    case 'a22': // 플립 Y
+      out.scaleX = Math.cos((1 - easeOut) * Math.PI * 0.5);
+      out.alpha = easeOut;
+      break;
+    case 'a23': // 좌우 흔들림 쉐이크
+      out.dx = p < 1 ? Math.sin(p * Math.PI * 6) * (1 - p) * (W * 0.03) : 0;
+      out.alpha = Math.min(1, p * 3);
+      break;
+    case 'a24': // 경고 진동 바이브
+      out.dx = p < 1 ? Math.sin(p * Math.PI * 10) * (1 - p) * (W * 0.018) : 0;
+      out.dy = p < 1 ? Math.cos(p * Math.PI * 10) * (1 - p) * (H * 0.01) : 0;
+      break;
+    case 'a25': // 하트비트 펄스
+      var hb = p < 1 ? (1 + 0.16 * Math.sin(p * Math.PI * 2)) : 1;
+      out.scaleX = out.scaleY = hb;
+      break;
+    case 'a26': // 타자기 와이프 좌->우
+      out.clipMode = 'ltr';
+      out.clipProg = easeOut;
+      break;
+    case 'a27': // 역방향 와이프 우->좌
+      out.clipMode = 'rtl';
+      out.clipProg = easeOut;
+      break;
+    case 'a28': // 센터 오픈 와이프
+      out.clipMode = 'centerX';
+      out.clipProg = easeOut;
+      break;
+    case 'a29': // 커튼 상하 오픈 와이프
+      out.clipMode = 'centerY';
+      out.clipProg = easeOut;
+      break;
+    case 'a30': // 대각선 좌상단->우하단
+      out.dx = -(1 - easeOut) * (W * 0.1);
+      out.dy = -(1 - easeOut) * (H * 0.04);
+      out.alpha = easeOut;
+      break;
+    case 'a31': // 대각선 우상단->좌하단
+      out.dx = (1 - easeOut) * (W * 0.1);
+      out.dy = -(1 - easeOut) * (H * 0.04);
+      out.alpha = easeOut;
+      break;
+    case 'a32': // 대각선 좌하단->우상단 점프
+      out.dx = -(1 - backOut) * (W * 0.1);
+      out.dy = (1 - backOut) * (H * 0.04);
+      out.alpha = Math.min(1, p * 2.5);
+      break;
+    case 'a33': // 대각선 우하단->좌상단 점프
+      out.dx = (1 - backOut) * (W * 0.1);
+      out.dy = (1 - backOut) * (H * 0.04);
+      out.alpha = Math.min(1, p * 2.5);
+      break;
+    case 'a34': // 시네마틱 슬로우 줌인
+      out.scaleX = out.scaleY = 1 + Math.min(0.1, dt * 0.03);
+      out.alpha = Math.min(1, dt / 0.35);
+      break;
+    case 'a35': // 시네마틱 슬로우 줌아웃
+      out.scaleX = out.scaleY = Math.max(0.92, 1.06 - dt * 0.03);
+      out.alpha = Math.min(1, dt / 0.35);
+      break;
+    case 'a36': // 시계추 스윙
+      out.rot = p < 1 ? Math.sin(p * Math.PI * 3) * (1 - p) * 0.25 : 0;
+      out.alpha = Math.min(1, p * 3);
+      break;
+    case 'a37': // 스프링 바운스 Y
+      out.dy = p < 1 ? -Math.abs(Math.sin(p * Math.PI * 2.5)) * (1 - p) * (H * 0.05) : 0;
+      out.alpha = Math.min(1, p * 3);
+      break;
+    case 'a38': // 워블 젤리 흔들림
+      var wb = p < 1 ? Math.sin(p * Math.PI * 4) * (1 - p) * 0.18 : 0;
+      out.scaleX = 1 + wb;
+      out.scaleY = 1 - wb;
+      break;
+    case 'a39': // 글리치 텔레포트
+      out.dx = p < 0.7 ? ((Math.sin(dt * 120) > 0 ? 1 : -1) * (W * 0.025)) : 0;
+      out.alpha = p < 0.5 ? 0.65 : 1;
+      break;
+    case 'a40': // 플래시 점멸
+      out.alpha = p < 0.6 ? (Math.floor(p * 10) % 2 === 0 ? 1 : 0.2) : 1;
+      break;
+    case 'a41': // 초고속 로켓 좌->우
+      var pFast = Math.min(1, dt / 0.14);
+      out.dx = -(1 - (1 - Math.pow(1 - pFast, 4))) * (W * 0.35);
+      break;
+    case 'a42': // 초고속 로켓 우->좌
+      var pFast2 = Math.min(1, dt / 0.14);
+      out.dx = (1 - (1 - Math.pow(1 - pFast2, 4))) * (W * 0.35);
+      break;
+    case 'a43': // 엘리베이터 라이즈 + 페이드
+      var pSlow = Math.min(1, dt / 0.42);
+      out.dy = (1 - (1 - Math.pow(1 - pSlow, 2))) * (H * 0.035);
+      out.alpha = pSlow;
+      break;
+    case 'a44': // 드롭 + 틸트 착지
+      out.dy = -(1 - easeOut) * (H * 0.06);
+      out.rot = (1 - easeOut) * 0.12;
+      out.alpha = easeOut;
+      break;
+    case 'a45': // 스쿼시 & 스트레치
+      if (p < 0.5) {
+        var t1 = p * 2;
+        out.scaleX = 0.7 + 0.5 * t1;
+        out.scaleY = 1.3 - 0.45 * t1;
+      } else {
+        var t2 = (p - 0.5) * 2;
+        out.scaleX = 1.2 - 0.2 * t2;
+        out.scaleY = 0.85 + 0.15 * t2;
+      }
+      break;
+    case 'a46': // 주사위 턴 팝인
+      out.rot = (1 - easeOut) * 0.5;
+      out.scaleX = out.scaleY = 0.4 + 0.6 * easeOut;
+      out.alpha = easeOut;
+      break;
+    case 'a47': // 소프트 페이드
+      var pSoft = Math.min(1, dt / 0.38);
+      out.alpha = pSoft;
+      out.scaleX = out.scaleY = 0.96 + 0.04 * pSoft;
+      break;
+    case 'a48': // 네온 깜빡임 점등
+      out.alpha = dt < 0.08 ? 1 : (dt < 0.14 ? 0.15 : (dt < 0.2 ? 0.9 : 1));
+      break;
+    case 'a49': // 리듬 펌프 (등장 후 미세 박자)
+      var pump = 1 + 0.04 * Math.abs(Math.sin(dt * Math.PI * 2.5));
+      out.scaleX = out.scaleY = backOut * pump;
+      break;
+    case 'a50': // 웨이브 플로팅 (둥실둥실)
+      out.dy = Math.sin(dt * 3.5) * (H * 0.008);
+      out.alpha = Math.min(1, dt / 0.2);
+      break;
+    default:
+      break;
+  }
+  return out;
+}
+
+function applyAnimAndDrawLayer(g, W, H, layer, subX, subY, tr) {
+  g.save();
+  g.globalAlpha = Math.max(0, Math.min(1, tr.alpha));
+
+  if (tr.clipMode !== 'none' && tr.clipProg < 1) {
+    g.beginPath();
+    if (tr.clipMode === 'ltr') {
+      g.rect(0, 0, W * tr.clipProg, H);
+    } else if (tr.clipMode === 'rtl') {
+      g.rect(W * (1 - tr.clipProg), 0, W * tr.clipProg, H);
+    } else if (tr.clipMode === 'centerX') {
+      var cw = W * tr.clipProg;
+      g.rect((W - cw) / 2, 0, cw, H);
+    } else if (tr.clipMode === 'centerY') {
+      var ch = H * tr.clipProg;
+      g.rect(0, (H - ch) / 2, W, ch);
+    }
+    g.clip();
+  }
+
+  g.translate(subX + tr.dx, subY + tr.dy);
+  if (tr.rot) g.rotate(tr.rot);
+  g.scale(tr.scaleX, tr.scaleY);
+  g.translate(-subX, -subY);
+  g.drawImage(layer, 0, 0);
+  g.restore();
+}
+
+// ---------- 7. 실시간 미리보기 & 타임라인 마커 ----------
+var liveRafId = null;
+var liveDragging = false;
 
 function drawPhotoCutDirect(g, W, H, img, mode) {
   var iw = img.naturalWidth || img.width;
@@ -702,6 +1419,50 @@ function drawPhotoCutDirect(g, W, H, img, mode) {
   g.restore();
 }
 
+function getCanvasFilter(effectName) {
+  switch (effectName) {
+    case 'vivid': return 'contrast(1.16) saturate(1.28)';
+    case 'bw_film': return 'grayscale(1) contrast(1.18)';
+    case 'sepia_vintage': return 'sepia(0.75) contrast(1.06)';
+    case 'cyber_neon': return 'hue-rotate(22deg) saturate(1.45) contrast(1.12)';
+    case 'golden_hour': return 'sepia(0.28) saturate(1.25) brightness(1.04)';
+    case 'cool_blue': return 'hue-rotate(190deg) saturate(0.85) brightness(0.98)';
+    case 'dramatic_contrast': return 'contrast(1.38) brightness(0.95)';
+    case 'pastel_soft': return 'saturate(0.78) brightness(1.08) contrast(0.94)';
+    case 'color_invert': return 'invert(1)';
+    case 'high_key': return 'brightness(1.14) contrast(0.92)';
+    default: return 'none';
+  }
+}
+
+function renderTimelineMarkers(dur) {
+  var box = $('trackMarkers');
+  if (!box || !dur || dur <= 0) return;
+  box.innerHTML = '';
+  var cues = parseLines($('script').value, dur);
+  cues.forEach(function (c) {
+    var el = document.createElement('div');
+    el.className = 'marker-sub';
+    el.style.left = Math.max(0, (c.start / dur) * 100) + '%';
+    el.style.width = Math.max(1.5, ((c.end - c.start) / dur) * 100) + '%';
+    box.appendChild(el);
+  });
+  photoCuts.forEach(function (pc) {
+    var el = document.createElement('div');
+    el.className = 'marker-cut';
+    el.style.left = Math.max(0, (pc.start / dur) * 100) + '%';
+    el.style.width = Math.max(1.5, ((pc.end - pc.start) / dur) * 100) + '%';
+    box.appendChild(el);
+  });
+}
+
+function formatTimecode(sec) {
+  var s = Math.max(0, sec || 0);
+  var m = Math.floor(s / 60);
+  var rem = (s % 60).toFixed(1);
+  return (m < 10 ? '0' + m : m) + ':' + (parseFloat(rem) < 10 ? '0' + rem : rem);
+}
+
 function renderLivePreviewFrame() {
   if (!videoEl || !videoEl.videoWidth || busy) return;
   var lc = $('liveCanvas');
@@ -712,7 +1473,8 @@ function renderLivePreviewFrame() {
 
   $('liveScrub').max = dur.toFixed(2);
   if (!videoEl.paused) $('liveScrub').value = t.toFixed(2);
-  $('liveTimeLabel').textContent = t.toFixed(1) + ' / ' + dur.toFixed(1) + 's';
+  $('liveTimeLabel').textContent = formatTimecode(t) + ' / ' + formatTimecode(dur);
+  renderTimelineMarkers(dur);
 
   var vw = videoEl.videoWidth, vh = videoEl.videoHeight;
   var isFullScreenMatch = Math.abs((vw / vh) - (W / H)) < 0.02;
@@ -720,12 +1482,12 @@ function renderLivePreviewFrame() {
   var fw = Math.round(vw * sf), fh = Math.round(vh * sf);
   var fx = Math.round((W - fw) / 2), fy = Math.round((H - fh) / 2);
 
-  g.fillStyle = '#09090b';
+  g.fillStyle = '#06070a';
   g.fillRect(0, 0, W, H);
 
   if (!isFullScreenMatch && videoEl.readyState >= 2) {
     g.save();
-    g.filter = 'blur(14px) brightness(0.45)';
+    g.filter = 'blur(14px) brightness(0.42)';
     var bgSc = Math.max(W / vw, H / vh);
     g.drawImage(videoEl, (W - vw * bgSc) / 2, (H - vh * bgSc) / 2, vw * bgSc, vh * bgSc);
     g.restore();
@@ -733,11 +1495,9 @@ function renderLivePreviewFrame() {
 
   var effectName = $('videoEffect').value;
   var scale = 1, offsetX = 0, offsetY = 0;
-  if (effectName === 'kenburns') {
-    scale = 1 + Math.min(0.12, t * 0.015);
-  } else if (effectName === 'pulse') {
-    scale = 1 + 0.03 * Math.abs(Math.sin(t * Math.PI * 2));
-  } else if (effectName === 'camera_shake') {
+  if (effectName === 'kenburns') scale = 1 + Math.min(0.12, t * 0.015);
+  else if (effectName === 'pulse') scale = 1 + 0.03 * Math.abs(Math.sin(t * Math.PI * 2));
+  else if (effectName === 'camera_shake') {
     offsetX = Math.round(Math.sin(t * 36) * (W * 0.012));
     offsetY = Math.round(Math.cos(t * 42) * (H * 0.008));
     scale = 1.03;
@@ -753,8 +1513,7 @@ function renderLivePreviewFrame() {
   g.filter = getCanvasFilter(effectName);
   if (videoEl.readyState >= 2) {
     if (scale !== 1 || offsetX !== 0 || offsetY !== 0) {
-      var dw = Math.round(fw * scale);
-      var dh = Math.round(fh * scale);
+      var dw = Math.round(fw * scale), dh = Math.round(fh * scale);
       g.drawImage(videoEl, Math.round((W - dw) / 2) + offsetX, Math.round((H - dh) / 2) + offsetY, dw, dh);
     } else {
       g.drawImage(videoEl, fx, fy, fw, fh);
@@ -794,17 +1553,14 @@ function renderLivePreviewFrame() {
   var ff = $('fontFamily').value;
   var titleTxt = $('title').value.trim();
   if (titleTxt) {
-    drawTextDirect(g, W, H, titleTxt, Math.round(W * 0.062), W * 0.5, H * 0.09, false, ff, 'white_stroke');
+    drawTextDirect(g, W, H, titleTxt, Math.round(W * 0.062), W * 0.5, H * 0.09, false, ff, 's01');
   }
 
   if ($('showSub').checked) {
     var cues = parseLines($('script').value, dur);
     var activeCue = null;
     for (var i = 0; i < cues.length; i++) {
-      if (t >= cues[i].start && t <= cues[i].end) {
-        activeCue = cues[i];
-        break;
-      }
+      if (t >= cues[i].start && t <= cues[i].end) { activeCue = cues[i]; break; }
     }
     var previewText = activeCue ? activeCue.text : (cues.length ? cues[0].text : '');
     var isGhost = !activeCue && !!previewText;
@@ -812,14 +1568,15 @@ function renderLivePreviewFrame() {
       var subPx = Math.round(W * getFontSizeRatio());
       var subX = W * getSubPosXRatio();
       var subY = H * getSubPosYRatio();
-      var tr = activeCue ? getAnimTransform(t - activeCue.start, $('subAnim').value) : { scale: 1, alpha: 0.42 };
-      g.save();
-      g.globalAlpha = isGhost ? 0.42 : tr.alpha;
-      g.translate(subX, subY);
-      g.scale(tr.scale, tr.scale);
-      g.translate(-subX, -subY);
-      drawTextDirect(g, W, H, previewText, subPx, subX, subY, getSubPosYRatio() >= 0.7, ff, $('subStyle').value);
-      g.restore();
+      var tr = activeCue
+        ? getAnimTransform(t - activeCue.start, $('subAnim').value, W, H)
+        : { scaleX: 1, scaleY: 1, dx: 0, dy: 0, rot: 0, alpha: 0.42, clipMode: 'none', clipProg: 1 };
+
+      var temp = document.createElement('canvas');
+      temp.width = W; temp.height = H;
+      drawTextDirect(temp.getContext('2d'), W, H, previewText, subPx, subX, subY, getSubPosYRatio() >= 0.7, ff, $('subStyle').value);
+      if (isGhost) tr.alpha = 0.42;
+      applyAnimAndDrawLayer(g, W, H, temp, subX, subY, tr);
     }
   }
 }
@@ -827,9 +1584,7 @@ function renderLivePreviewFrame() {
 function startLiveLoop() {
   if (liveRafId) cancelAnimationFrame(liveRafId);
   function tick() {
-    if (videoEl && !videoEl.paused && !videoEl.ended && !busy) {
-      renderLivePreviewFrame();
-    }
+    if (videoEl && !videoEl.paused && !videoEl.ended && !busy) renderLivePreviewFrame();
     liveRafId = requestAnimationFrame(tick);
   }
   liveRafId = requestAnimationFrame(tick);
@@ -851,39 +1606,26 @@ $('btnLivePlay').onclick = function () {
 
 $('liveScrub').addEventListener('input', function () {
   if (!videoEl || busy) return;
-  var target = parseFloat($('liveScrub').value) || 0;
-  videoEl.currentTime = target;
+  videoEl.currentTime = parseFloat($('liveScrub').value) || 0;
   renderLivePreviewFrame();
 });
 
-// 미리보기 캔버스 터치/드래그로 자막 X/Y 위치 직접 조절
 function updatePosFromCanvasEvent(ev) {
   var lc = $('liveCanvas');
   var rect = lc.getBoundingClientRect();
   var clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
   var clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
-  var rx = Math.round(((clientX - rect.left) / rect.width) * 100);
-  var ry = Math.round(((clientY - rect.top) / rect.height) * 100);
-  rx = Math.max(15, Math.min(85, rx));
-  ry = Math.max(10, Math.min(90, ry));
+  var rx = Math.max(15, Math.min(85, Math.round(((clientX - rect.left) / rect.width) * 100)));
+  var ry = Math.max(10, Math.min(90, Math.round(((clientY - rect.top) / rect.height) * 100)));
   $('subPosXRange').value = rx;
   $('subPosYRange').value = ry;
   updateSettingsAndLive();
 }
+$('liveCanvas').addEventListener('pointerdown', function (e) { liveDragging = true; updatePosFromCanvasEvent(e); });
+window.addEventListener('pointermove', function (e) { if (liveDragging) updatePosFromCanvasEvent(e); });
+window.addEventListener('pointerup', function () { liveDragging = false; });
 
-$('liveCanvas').addEventListener('pointerdown', function (e) {
-  liveDragging = true;
-  updatePosFromCanvasEvent(e);
-});
-window.addEventListener('pointermove', function (e) {
-  if (!liveDragging) return;
-  updatePosFromCanvasEvent(e);
-});
-window.addEventListener('pointerup', function () {
-  liveDragging = false;
-});
-
-// ---------- 쉬운 자막 시간 입력 도우미 ----------
+// ---------- 8. 쉬운 시간 도우미 & 스크립트 파서 ----------
 function formatSecLabel(sec) {
   var s = Math.max(0, Number(sec) || 0);
   if (s >= 60) {
@@ -906,13 +1648,13 @@ $('btnInsertNow').onclick = function () {
   $('quickStart').value = t;
   var ta = $('script');
   var token = formatSecLabel(t) + ' ';
-  var startPos = ta.selectionStart != null ? ta.selectionStart : ta.value.length;
-  var endPos = ta.selectionEnd != null ? ta.selectionEnd : ta.value.length;
-  ta.value = ta.value.slice(0, startPos) + token + ta.value.slice(endPos);
+  var sPos = ta.selectionStart != null ? ta.selectionStart : ta.value.length;
+  var ePos = ta.selectionEnd != null ? ta.selectionEnd : ta.value.length;
+  ta.value = ta.value.slice(0, sPos) + token + ta.value.slice(ePos);
   ta.focus();
   refreshCuePreview();
   renderLivePreviewFrame();
-  setStatus('현재 시점(' + formatSecLabel(t) + ')을 자막 입력란에 넣었어요.');
+  setStatus('현재 시점(' + formatSecLabel(t) + ')을 자막 입력란에 꽂았습니다.');
 };
 
 $('btnAddRangeLine').onclick = function () {
@@ -925,7 +1667,7 @@ $('btnAddRangeLine').onclick = function () {
   appendScriptLine(line);
   $('quickStart').value = en;
   $('quickText').value = '';
-  setStatus('추가됨: ' + line);
+  setStatus('구간 자막 추가: ' + line);
 };
 
 $('btnAddNextLine').onclick = function () {
@@ -941,575 +1683,9 @@ $('btnAddNextLine').onclick = function () {
   appendScriptLine(line);
   $('quickStart').value = en;
   $('quickText').value = '';
-  setStatus('이어서 추가됨: ' + line);
+  setStatus('이어서 추가: ' + line);
 };
 
-function shiftScriptSeconds(delta) {
-  var lines = $('script').value.split('\n');
-  var updated = lines.map(function (ln) {
-    var mRange = ln.match(/^\[?(\d+(?::\d+(?:\.\d+)?)?초?)\s*(?:-|~|–|—)\s*(\d+(?::\d+(?:\.\d+)?)?초?)\]?\s*[:\-]?\s*(.+)$/);
-    if (mRange) {
-      var a = parseTimeToken(mRange[1]);
-      var b = parseTimeToken(mRange[2]);
-      if (a !== null && b !== null) {
-        var na = Math.max(0, Math.round((a + delta) * 10) / 10);
-        var nb = Math.max(na + 0.5, Math.round((b + delta) * 10) / 10);
-        return formatSecLabel(na) + '-' + formatSecLabel(nb) + ' ' + mRange[3].trim();
-      }
-    }
-    var mStart = ln.match(/^\[?(\d+:\d+(?:\.\d+)?|\d+(?:\.\d+)?초)\]?\s*[:\-]?\s+(.+)$/);
-    if (mStart) {
-      var s = parseTimeToken(mStart[1]);
-      if (s !== null) {
-        var ns = Math.max(0, Math.round((s + delta) * 10) / 10);
-        return formatSecLabel(ns) + ' ' + mStart[2].trim();
-      }
-    }
-    return ln;
-  });
-  $('script').value = updated.join('\n');
-  refreshCuePreview();
-  renderLivePreviewFrame();
-}
-
-function refreshCuePreview() {
-  var box = $('cuePreviewList');
-  if (!box) return;
-  var items = parseLines($('script').value, videoEl ? videoEl.duration : 0);
-  box.innerHTML = '';
-  if (!items.length) return;
-
-  var ctrl = document.createElement('div');
-  ctrl.className = 'btns';
-  var btnMinus = document.createElement('button');
-  btnMinus.type = 'button';
-  btnMinus.className = 'sub';
-  btnMinus.textContent = '⏪ 전체 -0.5초';
-  btnMinus.onclick = function () { shiftScriptSeconds(-0.5); };
-
-  var btnPlus = document.createElement('button');
-  btnPlus.type = 'button';
-  btnPlus.className = 'sub';
-  btnPlus.textContent = '⏩ 전체 +0.5초';
-  btnPlus.onclick = function () { shiftScriptSeconds(0.5); };
-
-  ctrl.appendChild(btnMinus);
-  ctrl.appendChild(btnPlus);
-  box.appendChild(ctrl);
-
-  items.slice(0, 8).forEach(function (it, idx) {
-    var row = document.createElement('div');
-    row.className = 'cue-chip';
-    var span = document.createElement('span');
-    span.className = 'cue-chip-text';
-    span.textContent = (idx + 1) + '. [' + formatSecLabel(it.start) + '~' + formatSecLabel(it.end) + '] ' + it.text;
-    row.appendChild(span);
-    box.appendChild(row);
-  });
-}
-
-$('script').addEventListener('input', function () {
-  refreshCuePreview();
-  renderLivePreviewFrame();
-});
-
-// ---------- 내 사진 선택 / 썸네일 적용 / 영상 컷 추가 ----------
-$('photoFile').onchange = function () {
-  var f = $('photoFile').files[0];
-  if (!f) return;
-  var url = URL.createObjectURL(f);
-  var img = new Image();
-  img.onload = function () {
-    URL.revokeObjectURL(url);
-    currentPhotoImg = img;
-    currentPhotoName = f.name;
-    $('photoInfo').textContent = '선택됨: ' + f.name + ' (' + img.naturalWidth + 'x' + img.naturalHeight + ')';
-    setStatus('사진을 불러왔어요. 썸네일로 만들거나 영상에 사진 컷으로 추가해 보세요.');
-  };
-  img.onerror = function () {
-    URL.revokeObjectURL(url);
-    setStatus('이 사진 파일을 열 수 없어요.');
-  };
-  img.src = url;
-};
-
-function renderPhotoCutList() {
-  var box = $('photoCutList');
-  box.innerHTML = '';
-  photoCuts.forEach(function (cut, idx) {
-    var row = document.createElement('div');
-    row.className = 'cut-item';
-    var modeLabel = { popup: '중앙 팝업', full: '전체 화면', top: '상단 카드', bottom: '하단 카드' }[cut.mode] || cut.mode;
-    var span = document.createElement('span');
-    span.textContent = (idx + 1) + '. ' + cut.name + ' · ' + cut.start + 's~' + cut.end + 's (' + modeLabel + ')';
-    var del = document.createElement('button');
-    del.type = 'button';
-    del.textContent = '삭제';
-    del.onclick = function () {
-      photoCuts = photoCuts.filter(function (x) { return x.id !== cut.id; });
-      renderPhotoCutList();
-      renderLivePreviewFrame();
-    };
-    row.appendChild(span);
-    row.appendChild(del);
-    box.appendChild(row);
-  });
-}
-
-$('btnAddPhotoCut').onclick = function () {
-  if (!currentPhotoImg) { setStatus('먼저 [4. 내 사진 넣기]에서 사진을 선택해 주세요.'); return; }
-  if (photoCuts.length >= 3) { setStatus('영상 중간 사진 컷은 최대 3장까지 추가할 수 있어요.'); return; }
-  var st = Math.max(0, parseFloat($('photoStart').value) || 0);
-  var dur = Math.max(0.5, parseFloat($('photoDur').value) || 2.5);
-  var mode = $('photoMode').value;
-  photoCuts.push({
-    id: Date.now() + '_' + Math.random(),
-    name: currentPhotoName || '사진',
-    img: currentPhotoImg,
-    start: st,
-    end: st + dur,
-    mode: mode
-  });
-  renderPhotoCutList();
-  renderLivePreviewFrame();
-  setStatus('영상 ' + st + '초~' + (st + dur) + '초 구간에 사진 컷을 추가했어요!');
-};
-
-// ---------- 해시태그 파싱 & 릴스·쇼츠 썸네일 합성 ----------
-function parseHashtags(raw) {
-  var matches = (raw || '').match(/#[가-힣A-Za-z0-9_]+/g) || [];
-  if (matches.length) return Array.from(new Set(matches));
-  return (raw || '')
-    .split(/[\s,]+/)
-    .map(function (t) { return t.replace(/^#+/, '').trim(); })
-    .filter(Boolean)
-    .map(function (t) { return '#' + t; });
-}
-
-function getThumbDimensions(ratio) {
-  if (ratio === '16:9') return { w: 1280, h: 720 };
-  if (ratio === '1:1') return { w: 1080, h: 1080 };
-  return { w: 1080, h: 1920 };
-}
-
-function drawCoverImage(g, imgOrVideo, iw, ih, W, H) {
-  var sc = Math.max(W / iw, H / ih);
-  var dw = iw * sc;
-  var dh = ih * sc;
-  g.drawImage(imgOrVideo, (W - dw) / 2, (H - dh) / 2, dw, dh);
-}
-
-function composeShortsThumbnail(bgSource, bgW, bgH, tags, ratio, template) {
-  var dim = getThumbDimensions(ratio);
-  var W = dim.w, H = dim.h;
-  var c = document.createElement('canvas');
-  c.width = W;
-  c.height = H;
-  var g = c.getContext('2d');
-
-  if (bgSource && bgW > 0 && bgH > 0) {
-    if (template === 'polaroid') {
-      g.save();
-      g.filter = 'blur(24px) brightness(0.62)';
-      drawCoverImage(g, bgSource, bgW, bgH, W, H);
-      g.restore();
-
-      var cardW = Math.round(W * 0.84);
-      var cardH = Math.round(H * 0.50);
-      var cardX = Math.round((W - cardW) / 2);
-      var cardY = Math.round(H * 0.12);
-      g.save();
-      g.shadowColor = 'rgba(0,0,0,0.55)';
-      g.shadowBlur = 30;
-      g.shadowOffsetY = 12;
-      g.fillStyle = '#ffffff';
-      roundRect(g, cardX - 16, cardY - 16, cardW + 32, cardH + 32, 26);
-      g.fill();
-      g.restore();
-
-      g.save();
-      roundRect(g, cardX, cardY, cardW, cardH, 16);
-      g.clip();
-      var sc = Math.max(cardW / bgW, cardH / bgH);
-      g.drawImage(bgSource, cardX + (cardW - bgW * sc) / 2, cardY + (cardH - bgH * sc) / 2, bgW * sc, bgH * sc);
-      g.restore();
-    } else {
-      drawCoverImage(g, bgSource, bgW, bgH, W, H);
-    }
-  } else {
-    var grad = g.createLinearGradient(0, 0, W, H);
-    if (template === 'neon') {
-      grad.addColorStop(0, '#090d16'); grad.addColorStop(0.5, '#1e1b4b'); grad.addColorStop(1, '#3b0764');
-    } else if (template === 'polaroid') {
-      grad.addColorStop(0, '#431407'); grad.addColorStop(0.5, '#9a3412'); grad.addColorStop(1, '#1c1917');
-    } else if (template === 'editorial') {
-      grad.addColorStop(0, '#0f172a'); grad.addColorStop(0.5, '#1e293b'); grad.addColorStop(1, '#020617');
-    } else {
-      grad.addColorStop(0, '#111827'); grad.addColorStop(0.5, '#1f2937'); grad.addColorStop(1, '#030712');
-    }
-    g.fillStyle = grad;
-    g.fillRect(0, 0, W, H);
-
-    var glow = g.createRadialGradient(W * 0.5, H * 0.35, 20, W * 0.5, H * 0.35, Math.max(W, H) * 0.65);
-    glow.addColorStop(0, template === 'neon' ? 'rgba(236, 72, 153, 0.35)' : 'rgba(250, 204, 21, 0.25)');
-    glow.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = glow;
-    g.fillRect(0, 0, W, H);
-  }
-
-  if (template !== 'polaroid' || !bgSource) {
-    var vig = g.createLinearGradient(0, H * 0.25, 0, H);
-    vig.addColorStop(0, 'rgba(0,0,0,0.08)');
-    vig.addColorStop(0.6, 'rgba(0,0,0,0.52)');
-    vig.addColorStop(1, 'rgba(0,0,0,0.88)');
-    g.fillStyle = vig;
-    g.fillRect(0, 0, W, H);
-  }
-
-  var safeTags = tags && tags.length ? tags : ['#숏폼', '#하이라이트'];
-  var cleanWords = safeTags.map(function (t) { return t.replace(/^#/, ''); });
-  var mainHook = cleanWords.slice(0, 2).join(' ') || '요즘 뜨는 숏폼';
-  if (mainHook.length > 18) mainHook = mainHook.slice(0, 17) + '…';
-  var subTagsLine = safeTags.slice(0, 4).join(' ');
-
-  var tx = W * ((parseFloat($('thumbTextX').value) || 50) / 100);
-  var ty = H * ((parseFloat($('thumbTextY').value) || 62) / 100);
-  var tScale = parseFloat($('thumbTextScale').value) || 1.0;
-
-  var ff = $('fontFamily').value;
-  var baseSize = (ratio === '16:9' ? Math.round(H * 0.115) : Math.round(W * 0.10)) * tScale;
-  var fontStr = makeFontStr(baseSize, ff);
-
-  var badgeText = template === 'neon' ? 'REELS · TIKTOK PICK' : 'SHORTS HOT CLIP';
-  var badgeFont = Math.max(16, Math.round(baseSize * 0.35));
-  g.font = '800 ' + badgeFont + 'px "Noto Sans KR", sans-serif';
-  var bw = g.measureText(badgeText).width + badgeFont * 1.6;
-  var bh = badgeFont * 1.8;
-  var bx = tx - bw / 2;
-  var by = ty - baseSize * 0.85 - bh;
-
-  g.save();
-  g.fillStyle = template === 'neon' ? '#ec4899' : '#facc15';
-  roundRect(g, bx, by, bw, bh, bh / 2);
-  g.fill();
-  g.restore();
-
-  g.fillStyle = template === 'neon' ? '#ffffff' : '#09090b';
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.fillText(badgeText, tx, by + bh / 2 + 1);
-
-  g.font = fontStr;
-  g.lineJoin = 'round';
-  g.lineWidth = Math.max(6, Math.round(baseSize * 0.16));
-  g.save();
-  g.shadowColor = 'rgba(0,0,0,0.88)';
-  g.shadowBlur = 16;
-  g.shadowOffsetY = 6;
-  g.strokeStyle = '#09090b';
-  g.strokeText(mainHook, tx, ty);
-  g.restore();
-  g.fillStyle = template === 'shorts_pop' ? '#fde047' : '#ffffff';
-  g.fillText(mainHook, tx, ty);
-
-  if (subTagsLine) {
-    var tagSize = Math.max(16, Math.round(baseSize * 0.4));
-    g.font = '800 ' + tagSize + 'px "Noto Sans KR", sans-serif';
-    var sy = ty + baseSize * 0.78;
-    g.lineWidth = Math.max(4, Math.round(tagSize * 0.2));
-    g.strokeStyle = 'rgba(0,0,0,0.92)';
-    g.strokeText(subTagsLine, tx, sy);
-    g.fillStyle = '#67e8f9';
-    g.fillText(subTagsLine, tx, sy);
-  }
-
-  return c.toDataURL('image/png');
-}
-
-async function fetchAiBackgroundByTags(key, tags, ratio, template) {
-  var tagPrompt = tags.join(', ');
-  var styleMap = {
-    shorts_pop: 'high-energy viral Korean short-form video background, punchy colors, eye-catching focal subject',
-    editorial: 'sleek Korean magazine editorial photography, studio lighting, clean aesthetic',
-    neon: 'trendy neon cyberpunk aesthetic, vibrant cyan and magenta lighting, modern atmosphere',
-    polaroid: 'cozy aesthetic Korean lifestyle photography, warm natural light, film vibe'
-  };
-  var prompt = 'Create an eye-catching vertical/social background image matching these hashtags: ' + tagPrompt + '. Style: ' + (styleMap[template] || styleMap.shorts_pop) + '. Clean composition with no text, no letters, no watermarks.';
-  var models = ['gemini-2.5-flash-image', 'gemini-2.0-flash-preview-image-generation'];
-  var lastErr = null;
-
-  for (var m = 0; m < models.length; m++) {
-    try {
-      var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + models[m] + ':generateContent?key=' + encodeURIComponent(key);
-      var res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: ratio } }
-        })
-      });
-      var j = await res.json().catch(function () { return {}; });
-      if (!res.ok) {
-        lastErr = new Error((j.error && j.error.message) || ('HTTP ' + res.status));
-        continue;
-      }
-      var parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
-      for (var i = 0; i < parts.length; i++) {
-        if (parts[i].inlineData && parts[i].inlineData.data) {
-          var mime = parts[i].inlineData.mimeType || 'image/png';
-          var img = new Image();
-          img.src = 'data:' + mime + ';base64,' + parts[i].inlineData.data;
-          await new Promise(function (resolve, reject) {
-            img.onload = resolve;
-            img.onerror = function () { reject(new Error('이미지 디코딩 실패')); };
-          });
-          return img;
-        }
-      }
-    } catch (e) {
-      lastErr = e;
-    }
-  }
-  throw lastErr || new Error('AI 이미지 모델 호출 실패');
-}
-
-async function applyThumbnailResult(dataUrl, msg) {
-  thumbDataUrl = dataUrl;
-  $('thumbImg').src = dataUrl;
-  $('thumbBox').hidden = false;
-  var img = new Image();
-  img.src = dataUrl;
-  await new Promise(function (res) { img.onload = res; img.onerror = res; });
-  thumbImgEl = img;
-  setStatus(msg);
-}
-
-$('btnPhotoThumb').onclick = async function () {
-  if (busy) return;
-  if (!currentPhotoImg) { setStatus('먼저 [4. 내 사진 넣기]에서 사진을 선택해 주세요.'); return; }
-  var tags = parseHashtags($('hashtags').value);
-  var ratio = $('thumbRatio').value;
-  var template = $('thumbTemplate').value;
-
-  busy = true; setBtns();
-  $('btnPhotoThumb').disabled = true;
-  setStatus('선택한 사진으로 릴스·쇼츠 썸네일을 꾸미는 중...');
-  try {
-    if (document.fonts && document.fonts.ready) await document.fonts.ready;
-    var outUrl = composeShortsThumbnail(
-      currentPhotoImg, currentPhotoImg.naturalWidth, currentPhotoImg.naturalHeight,
-      tags, ratio, template
-    );
-    await applyThumbnailResult(outUrl, '🖼️ 내 사진으로 썸네일을 완성했어요!');
-  } catch (e) {
-    setStatus('썸네일 생성 실패: ' + e.message);
-  } finally {
-    busy = false;
-    $('btnPhotoThumb').disabled = false;
-    setBtns();
-  }
-};
-
-$('btnThumbByTags').onclick = async function () {
-  if (busy) return;
-  var tags = parseHashtags($('hashtags').value);
-  if (!tags.length) { setStatus('해시태그를 먼저 입력해 주세요. (예: #일상 #브이로그 #릴스)'); return; }
-  var ratio = $('thumbRatio').value;
-  var template = $('thumbTemplate').value;
-  var key = $('apikey').value.trim();
-
-  busy = true; setBtns();
-  $('btnThumbByTags').disabled = true;
-  $('btnThumbFromVideo').disabled = true;
-  setStatus('해시태그에 맞는 릴스·쇼츠 썸네일을 생성하는 중...');
-
-  try {
-    if (document.fonts && document.fonts.ready) await document.fonts.ready;
-    var bgImg = null;
-    var msg = '';
-    if (key) {
-      try {
-        bgImg = await fetchAiBackgroundByTags(key, tags, ratio, template);
-        msg = '🔥 해시태그 맞춤 AI 배경 + 숏폼 썸네일이 완성됐어요!';
-      } catch (apiErr) {
-        msg = '해시태그 맞춤 숏폼 썸네일을 만들었어요. (AI 배경 안내: ' + apiErr.message + ')';
-      }
-    } else {
-      msg = '해시태그 맞춤 숏폼 썸네일을 만들었어요!';
-    }
-    var outUrl = composeShortsThumbnail(bgImg, bgImg ? bgImg.naturalWidth : 0, bgImg ? bgImg.naturalHeight : 0, tags, ratio, template);
-    await applyThumbnailResult(outUrl, msg);
-  } catch (e) {
-    setStatus('썸네일 생성 실패: ' + e.message);
-  } finally {
-    busy = false;
-    $('btnThumbByTags').disabled = false;
-    $('btnThumbFromVideo').disabled = false;
-    setBtns();
-  }
-};
-
-$('btnThumbFromVideo').onclick = async function () {
-  if (busy) return;
-  if (!videoEl || !videoEl.videoWidth) { setStatus('먼저 [1. 영상 선택]에서 영상을 불러와 주세요.'); return; }
-  var tags = parseHashtags($('hashtags').value);
-  if (!tags.length) tags = ['#하이라이트', '#숏폼'];
-  var ratio = $('thumbRatio').value;
-  var template = $('thumbTemplate').value;
-
-  busy = true; setBtns();
-  $('btnThumbByTags').disabled = true;
-  $('btnThumbFromVideo').disabled = true;
-  setStatus('영상 장면과 해시태그를 조합해 썸네일을 만드는 중...');
-
-  try {
-    if (document.fonts && document.fonts.ready) await document.fonts.ready;
-    var targetTime = Math.min(Math.max(0.5, videoEl.duration * 0.25), Math.max(0.1, videoEl.duration - 0.1));
-    await new Promise(function (resolve) {
-      var done = false;
-      function finish() {
-        if (done) return;
-        done = true;
-        videoEl.removeEventListener('seeked', finish);
-        resolve();
-      }
-      videoEl.addEventListener('seeked', finish);
-      videoEl.currentTime = targetTime;
-      setTimeout(finish, 1200);
-    });
-
-    var outUrl = composeShortsThumbnail(videoEl, videoEl.videoWidth, videoEl.videoHeight, tags, ratio, template);
-    await applyThumbnailResult(outUrl, '🎬 영상 장면 + 해시태그 썸네일이 완성됐어요!');
-  } catch (e) {
-    setStatus('썸네일 생성 실패: ' + e.message);
-  } finally {
-    busy = false;
-    $('btnThumbByTags').disabled = false;
-    $('btnThumbFromVideo').disabled = false;
-    setBtns();
-  }
-};
-
-$('btnSaveThumb').onclick = function () {
-  if (!thumbDataUrl) return;
-  var a = document.createElement('a');
-  a.href = thumbDataUrl;
-  a.download = 'shorts_thumbnail.png';
-  a.click();
-};
-
-// ---------- 플랫폼별 설명 & 해시태그 자동 생성 ----------
-function buildPlatformCaptionsDraft(tags, scriptText, titleText) {
-  var tagStr = tags.join(' ');
-  var coreTopic = (titleText || scriptText.split('\n')[0] || tags.map(function (t) { return t.replace(/^#/, ''); }).join(' ')).trim();
-  if (coreTopic.length > 60) coreTopic = coreTopic.slice(0, 58) + '…';
-
-  return [
-    '[검수 상태: 발행 전 검수 대기 · 비공개/임시저장 권장]',
-    '',
-    '■ 인스타 릴스',
-    coreTopic + ' ✨',
-    '끝까지 보시면 포인트가 딱 정리됩니다!',
-    tagStr,
-    '',
-    '■ 유튜브 쇼츠',
-    coreTopic + ' #Shorts',
-    '핵심만 빠르게 담은 숏폼 영상입니다. 구독과 좋아요는 큰 힘이 됩니다!',
-    tagStr,
-    '',
-    '■ 틱톡 (TikTok)',
-    coreTopic + ' 🔥',
-    tagStr,
-    '',
-    '■ 네이버 블로그 · 네이버 클립 (임시저장 후 검수)',
-    '제목: ' + coreTopic,
-    '영상 요약: ' + (scriptText.replace(/\n+/g, ' ').slice(0, 140) || coreTopic),
-    '태그: ' + tagStr
-  ].join('\n');
-}
-
-$('btnGenCaptions').onclick = async function () {
-  var tags = parseHashtags($('hashtags').value);
-  if (!tags.length) { setStatus('해시태그를 먼저 입력해 주세요.'); return; }
-  var scriptText = $('script').value.trim();
-  var titleText = $('title').value.trim();
-  var key = $('apikey').value.trim();
-
-  var draft = buildPlatformCaptionsDraft(tags, scriptText, titleText);
-  $('captionOut').value = draft;
-  $('captionBox').hidden = false;
-
-  if (!key) {
-    setStatus('플랫폼별 설명과 해시태그 초안을 만들었어요! 검수 후 복사하거나 검수 대기열로 보내세요.');
-    return;
-  }
-
-  setStatus('AI가 해시태그와 대본을 바탕으로 플랫폼별 설명을 다듬는 중...');
-  try {
-    var prompt = '다음 해시태그와 대본을 바탕으로 한국 크리에이터용 소셜 업로드 설명 초안을 작성해 주세요. 각 플랫폼(인스타 릴스, 유튜브 쇼츠, 틱톡, 네이버 블로그/클립)에 어울리게 짧고 자연스럽게 작성하고 마지막에 해시태그를 포함하세요.\n해시태그: ' + tags.join(' ') + '\n제목: ' + titleText + '\n대본: ' + scriptText;
-    var url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(key);
-    var res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-    });
-    var j = await res.json().catch(function () { return {}; });
-    var aiText = j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts && j.candidates[0].content.parts[0] && j.candidates[0].content.parts[0].text;
-    if (res.ok && aiText) {
-      $('captionOut').value = '[검수 상태: 발행 전 검수 대기 · 비공개/임시저장 권장]\n\n' + aiText.trim();
-      setStatus('AI가 플랫폼별 설명과 해시태그를 생성했어요! 검수 후 사용해 주세요.');
-    } else {
-      setStatus('기본 설명과 해시태그를 생성했어요! 검수 후 사용해 주세요.');
-    }
-  } catch (e) {
-    setStatus('기본 설명과 해시태그를 생성했어요! 검수 후 사용해 주세요.');
-  }
-};
-
-$('btnCopyCaption').onclick = function () {
-  var txt = $('captionOut').value;
-  if (!txt) return;
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(txt).then(function () { setStatus('설명과 해시태그를 클립보드에 복사했어요!'); })
-      .catch(function () { $('captionOut').select(); document.execCommand('copy'); setStatus('설명과 해시태그를 복사했어요!'); });
-  } else {
-    $('captionOut').select(); document.execCommand('copy'); setStatus('설명과 해시태그를 복사했어요!');
-  }
-};
-
-$('btnSendQueue').onclick = async function () {
-  var hook = $('webhookUrl').value.trim();
-  var tags = parseHashtags($('hashtags').value);
-  var caption = $('captionOut').value.trim();
-  var reviewOnly = $('reviewGate').checked;
-  if (!hook) { $('settings').open = true; setStatus('설정에서 Make.com 검수 대기열 웹훅 URL을 먼저 입력해 주세요.'); return; }
-  setStatus('Make.com 검수 대기열로 전송하는 중...');
-  try {
-    var payload = {
-      review_required: reviewOnly,
-      publish_status: reviewOnly ? 'draft_or_private_review' : 'scheduled',
-      hashtags: tags,
-      caption_bundle: caption,
-      title: $('title').value.trim(),
-      script: $('script').value.trim(),
-      has_thumbnail: !!thumbDataUrl,
-      photo_cuts_count: photoCuts.length,
-      created_at: new Date().toISOString()
-    };
-    var res = await fetch(hook, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    setStatus('🛡️ 검수 대기열로 전송 완료! Make.com에서 비공개/임시저장 상태로 확인 후 발행하세요.');
-  } catch (e) {
-    setStatus('검수 대기열 전송 실패: ' + e.message);
-  }
-};
-
-// ---------- 시간 파싱 & 자막/TTS ----------
 function parseTimeToken(tok) {
   if (!tok) return null;
   var s = tok.trim().replace(/초$/i, '');
@@ -1570,64 +1746,433 @@ function parseLines(text, duration) {
   return items.filter(function (x) { return x.text; }).sort(function (a, b) { return a.start - b.start; });
 }
 
-function narrKey() {
-  return JSON.stringify([
-    $('script').value,
-    $('voice').value,
-    $('rate').value,
-    $('pitch').value,
-    $('voiceGap').value,
-    $('subDelay').value,
-    videoEl ? videoEl.duration : 0
-  ]);
+function shiftScriptSeconds(delta) {
+  var lines = $('script').value.split('\n');
+  var updated = lines.map(function (ln) {
+    var mRange = ln.match(/^\[?(\d+(?::\d+(?:\.\d+)?)?초?)\s*(?:-|~|–|—)\s*(\d+(?::\d+(?:\.\d+)?)?초?)\]?\s*[:\-]?\s*(.+)$/);
+    if (mRange) {
+      var a = parseTimeToken(mRange[1]), b = parseTimeToken(mRange[2]);
+      if (a !== null && b !== null) {
+        var na = Math.max(0, Math.round((a + delta) * 10) / 10);
+        var nb = Math.max(na + 0.5, Math.round((b + delta) * 10) / 10);
+        return formatSecLabel(na) + '-' + formatSecLabel(nb) + ' ' + mRange[3].trim();
+      }
+    }
+    var mStart = ln.match(/^\[?(\d+:\d+(?:\.\d+)?|\d+(?:\.\d+)?초)\]?\s*[:\-]?\s+(.+)$/);
+    if (mStart) {
+      var s = parseTimeToken(mStart[1]);
+      if (s !== null) return formatSecLabel(Math.max(0, Math.round((s + delta) * 10) / 10)) + ' ' + mStart[2].trim();
+    }
+    return ln;
+  });
+  $('script').value = updated.join('\n');
+  refreshCuePreview();
+  renderLivePreviewFrame();
 }
 
+function refreshCuePreview() {
+  var box = $('cuePreviewList');
+  if (!box) return;
+  var items = parseLines($('script').value, videoEl ? videoEl.duration : 0);
+  box.innerHTML = '';
+  if (!items.length) return;
+
+  var ctrl = document.createElement('div');
+  ctrl.className = 'btns';
+  var b1 = document.createElement('button');
+  b1.type = 'button'; b1.className = 'act sub'; b1.textContent = '⏪ 전체 -0.5초';
+  b1.onclick = function () { shiftScriptSeconds(-0.5); };
+  var b2 = document.createElement('button');
+  b2.type = 'button'; b2.className = 'act sub'; b2.textContent = '⏩ 전체 +0.5초';
+  b2.onclick = function () { shiftScriptSeconds(0.5); };
+  ctrl.appendChild(b1); ctrl.appendChild(b2);
+  box.appendChild(ctrl);
+
+  items.slice(0, 8).forEach(function (it, idx) {
+    var row = document.createElement('div');
+    row.className = 'cue-chip';
+    var span = document.createElement('span');
+    span.className = 'cue-chip-text';
+    span.textContent = (idx + 1) + '. [' + formatSecLabel(it.start) + '~' + formatSecLabel(it.end) + '] ' + it.text;
+    row.appendChild(span);
+    box.appendChild(row);
+  });
+}
+
+$('script').addEventListener('input', function () {
+  refreshCuePreview();
+  renderLivePreviewFrame();
+});
+
+// ---------- 9. 사진 컷 & 해시태그 썸네일 & 캡션 생성 ----------
+$('photoFile').onchange = function () {
+  var f = $('photoFile').files[0];
+  if (!f) return;
+  var url = URL.createObjectURL(f);
+  var img = new Image();
+  img.onload = function () {
+    URL.revokeObjectURL(url);
+    currentPhotoImg = img;
+    currentPhotoName = f.name;
+    $('photoInfo').textContent = '선택됨: ' + f.name + ' (' + img.naturalWidth + '×' + img.naturalHeight + ')';
+    setStatus('사진 로드 완료! 영상에 컷으로 추가하거나 썸네일로 제작할 수 있습니다.');
+  };
+  img.onerror = function () { URL.revokeObjectURL(url); setStatus('이 사진 파일을 열 수 없습니다.'); };
+  img.src = url;
+};
+
+function renderPhotoCutList() {
+  var box = $('photoCutList');
+  box.innerHTML = '';
+  photoCuts.forEach(function (cut, idx) {
+    var row = document.createElement('div');
+    row.className = 'cut-item';
+    var modeLabel = { popup: '중앙 팝업', full: '전체 화면', top: '상단 카드', bottom: '하단 카드' }[cut.mode] || cut.mode;
+    var span = document.createElement('span');
+    span.textContent = (idx + 1) + '. ' + cut.name + ' · ' + cut.start + 's~' + cut.end + 's (' + modeLabel + ')';
+    var del = document.createElement('button');
+    del.type = 'button'; del.textContent = '삭제';
+    del.onclick = function () {
+      photoCuts = photoCuts.filter(function (x) { return x.id !== cut.id; });
+      renderPhotoCutList();
+      renderLivePreviewFrame();
+    };
+    row.appendChild(span); row.appendChild(del);
+    box.appendChild(row);
+  });
+}
+
+$('btnAddPhotoCut').onclick = function () {
+  if (!currentPhotoImg) { setStatus('먼저 사진을 선택해 주세요.'); return; }
+  if (photoCuts.length >= 3) { setStatus('영상 중간 사진 컷은 최대 3장까지 추가할 수 있습니다.'); return; }
+  var st = Math.max(0, parseFloat($('photoStart').value) || 0);
+  var dur = Math.max(0.5, parseFloat($('photoDur').value) || 2.5);
+  var mode = $('photoMode').value;
+  photoCuts.push({ id: Date.now() + '_' + Math.random(), name: currentPhotoName || '사진', img: currentPhotoImg, start: st, end: st + dur, mode: mode });
+  renderPhotoCutList();
+  renderLivePreviewFrame();
+  setStatus('영상 ' + st + '초~' + (st + dur) + '초 구간에 사진 컷을 추가했습니다.');
+};
+
+function parseHashtags(raw) {
+  var matches = (raw || '').match(/#[가-힣A-Za-z0-9_]+/g) || [];
+  if (matches.length) return Array.from(new Set(matches));
+  return (raw || '').split(/[\s,]+/).map(function (t) { return t.replace(/^#+/, '').trim(); }).filter(Boolean).map(function (t) { return '#' + t; });
+}
+
+function getThumbDimensions(ratio) {
+  if (ratio === '16:9') return { w: 1280, h: 720 };
+  if (ratio === '1:1') return { w: 1080, h: 1080 };
+  return { w: 1080, h: 1920 };
+}
+
+function drawCoverImage(g, imgOrVideo, iw, ih, W, H) {
+  var sc = Math.max(W / iw, H / ih);
+  g.drawImage(imgOrVideo, (W - iw * sc) / 2, (H - ih * sc) / 2, iw * sc, ih * sc);
+}
+
+function composeShortsThumbnail(bgSource, bgW, bgH, tags, ratio, template) {
+  var dim = getThumbDimensions(ratio);
+  var W = dim.w, H = dim.h;
+  var c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  var g = c.getContext('2d');
+
+  if (bgSource && bgW > 0 && bgH > 0) {
+    if (template === 'polaroid') {
+      g.save();
+      g.filter = 'blur(24px) brightness(0.62)';
+      drawCoverImage(g, bgSource, bgW, bgH, W, H);
+      g.restore();
+
+      var cardW = Math.round(W * 0.84), cardH = Math.round(H * 0.50);
+      var cardX = Math.round((W - cardW) / 2), cardY = Math.round(H * 0.12);
+      g.save();
+      g.shadowColor = 'rgba(0,0,0,0.55)'; g.shadowBlur = 30; g.shadowOffsetY = 12;
+      g.fillStyle = '#ffffff';
+      roundRect(g, cardX - 16, cardY - 16, cardW + 32, cardH + 32, 26);
+      g.fill();
+      g.restore();
+
+      g.save();
+      roundRect(g, cardX, cardY, cardW, cardH, 16);
+      g.clip();
+      var sc = Math.max(cardW / bgW, cardH / bgH);
+      g.drawImage(bgSource, cardX + (cardW - bgW * sc) / 2, cardY + (cardH - bgH * sc) / 2, bgW * sc, bgH * sc);
+      g.restore();
+    } else {
+      drawCoverImage(g, bgSource, bgW, bgH, W, H);
+    }
+  } else {
+    var grad = g.createLinearGradient(0, 0, W, H);
+    if (template === 'neon') { grad.addColorStop(0, '#090d16'); grad.addColorStop(0.5, '#1e1b4b'); grad.addColorStop(1, '#3b0764'); }
+    else if (template === 'polaroid') { grad.addColorStop(0, '#431407'); grad.addColorStop(0.5, '#9a3412'); grad.addColorStop(1, '#1c1917'); }
+    else if (template === 'editorial') { grad.addColorStop(0, '#0f172a'); grad.addColorStop(0.5, '#1e293b'); grad.addColorStop(1, '#020617'); }
+    else { grad.addColorStop(0, '#111827'); grad.addColorStop(0.5, '#1f2937'); grad.addColorStop(1, '#030712'); }
+    g.fillStyle = grad;
+    g.fillRect(0, 0, W, H);
+  }
+
+  if (template !== 'polaroid' || !bgSource) {
+    var vig = g.createLinearGradient(0, H * 0.25, 0, H);
+    vig.addColorStop(0, 'rgba(0,0,0,0.08)'); vig.addColorStop(0.6, 'rgba(0,0,0,0.52)'); vig.addColorStop(1, 'rgba(0,0,0,0.88)');
+    g.fillStyle = vig;
+    g.fillRect(0, 0, W, H);
+  }
+
+  var safeTags = tags && tags.length ? tags : ['#숏폼', '#하이라이트'];
+  var cleanWords = safeTags.map(function (t) { return t.replace(/^#/, ''); });
+  var mainHook = cleanWords.slice(0, 2).join(' ') || '요즘 뜨는 숏폼';
+  if (mainHook.length > 18) mainHook = mainHook.slice(0, 17) + '…';
+  var subTagsLine = safeTags.slice(0, 4).join(' ');
+
+  var tx = W * ((parseFloat($('thumbTextX').value) || 50) / 100);
+  var ty = H * ((parseFloat($('thumbTextY').value) || 62) / 100);
+  var tScale = parseFloat($('thumbTextScale').value) || 1.0;
+
+  var ff = $('fontFamily').value;
+  var baseSize = (ratio === '16:9' ? Math.round(H * 0.115) : Math.round(W * 0.10)) * tScale;
+  var fontStr = makeFontStr(baseSize, ff);
+
+  var badgeText = template === 'neon' ? 'REELS · TIKTOK PICK' : 'SHORTS HOT CLIP';
+  var badgeFont = Math.max(16, Math.round(baseSize * 0.35));
+  g.font = '800 ' + badgeFont + 'px "Noto Sans KR", sans-serif';
+  var bw = g.measureText(badgeText).width + badgeFont * 1.6;
+  var bh = badgeFont * 1.8;
+  var bx = tx - bw / 2, by = ty - baseSize * 0.85 - bh;
+
+  g.save();
+  g.fillStyle = template === 'neon' ? '#ec4899' : '#facc15';
+  roundRect(g, bx, by, bw, bh, bh / 2);
+  g.fill();
+  g.restore();
+
+  g.fillStyle = template === 'neon' ? '#ffffff' : '#09090b';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(badgeText, tx, by + bh / 2 + 1);
+
+  g.font = fontStr; g.lineJoin = 'round';
+  g.lineWidth = Math.max(6, Math.round(baseSize * 0.16));
+  g.save();
+  g.shadowColor = 'rgba(0,0,0,0.88)'; g.shadowBlur = 16; g.shadowOffsetY = 6;
+  g.strokeStyle = '#09090b'; g.strokeText(mainHook, tx, ty);
+  g.restore();
+  g.fillStyle = template === 'shorts_pop' ? '#fde047' : '#ffffff';
+  g.fillText(mainHook, tx, ty);
+
+  if (subTagsLine) {
+    var tagSize = Math.max(16, Math.round(baseSize * 0.4));
+    g.font = '800 ' + tagSize + 'px "Noto Sans KR", sans-serif';
+    var sy = ty + baseSize * 0.78;
+    g.lineWidth = Math.max(4, Math.round(tagSize * 0.2));
+    g.strokeStyle = 'rgba(0,0,0,0.92)'; g.strokeText(subTagsLine, tx, sy);
+    g.fillStyle = '#67e8f9'; g.fillText(subTagsLine, tx, sy);
+  }
+
+  return c.toDataURL('image/png');
+}
+
+async function fetchAiBackgroundByTags(key, tags, ratio, template) {
+  var tagPrompt = tags.join(', ');
+  var styleMap = {
+    shorts_pop: 'high-energy viral Korean short-form video background, punchy colors',
+    editorial: 'sleek Korean magazine editorial photography, studio lighting',
+    neon: 'trendy neon cyberpunk aesthetic, vibrant cyan and magenta lighting',
+    polaroid: 'cozy aesthetic Korean lifestyle photography, warm natural light'
+  };
+  var prompt = 'Create an eye-catching background image matching these hashtags: ' + tagPrompt + '. Style: ' + (styleMap[template] || styleMap.shorts_pop) + '. Clean composition with no text, no letters, no watermarks.';
+  var models = ['gemini-2.5-flash-image', 'gemini-2.0-flash-preview-image-generation'];
+  var lastErr = null;
+  for (var m = 0; m < models.length; m++) {
+    try {
+      var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + models[m] + ':generateContent?key=' + encodeURIComponent(key);
+      var res = await fetch(url, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: ratio } } })
+      });
+      var j = await res.json().catch(function () { return {}; });
+      if (!res.ok) { lastErr = new Error((j.error && j.error.message) || ('HTTP ' + res.status)); continue; }
+      var parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
+      for (var i = 0; i < parts.length; i++) {
+        if (parts[i].inlineData && parts[i].inlineData.data) {
+          var img = new Image();
+          img.src = 'data:' + (parts[i].inlineData.mimeType || 'image/png') + ';base64,' + parts[i].inlineData.data;
+          await new Promise(function (resolve, reject) { img.onload = resolve; img.onerror = function () { reject(new Error('이미지 디코딩 실패')); }; });
+          return img;
+        }
+      }
+    } catch (e) { lastErr = e; }
+  }
+  throw lastErr || new Error('AI 이미지 모델 호출 실패');
+}
+
+async function applyThumbnailResult(dataUrl, msg) {
+  thumbDataUrl = dataUrl;
+  $('thumbImg').src = dataUrl;
+  $('thumbBox').hidden = false;
+  var img = new Image();
+  img.src = dataUrl;
+  await new Promise(function (res) { img.onload = res; img.onerror = res; });
+  thumbImgEl = img;
+  setStatus(msg);
+}
+
+$('btnPhotoThumb').onclick = async function () {
+  if (busy) return;
+  if (!currentPhotoImg) { setStatus('먼저 사진을 선택해 주세요.'); return; }
+  busy = true; setBtns();
+  try {
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    var outUrl = composeShortsThumbnail(currentPhotoImg, currentPhotoImg.naturalWidth, currentPhotoImg.naturalHeight, parseHashtags($('hashtags').value), $('thumbRatio').value, $('thumbTemplate').value);
+    await applyThumbnailResult(outUrl, '🖼️ 내 사진으로 썸네일을 완성했습니다!');
+  } catch (e) { setStatus('썸네일 생성 실패: ' + e.message); }
+  finally { busy = false; setBtns(); }
+};
+
+$('btnThumbByTags').onclick = async function () {
+  if (busy) return;
+  var tags = parseHashtags($('hashtags').value);
+  if (!tags.length) { setStatus('해시태그를 먼저 입력해 주세요.'); return; }
+  var key = $('apikey').value.trim();
+  busy = true; setBtns();
+  setStatus('해시태그 맞춤 썸네일 생성 중...');
+  try {
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    var bgImg = null, msg = '해시태그 맞춤 썸네일을 만들었습니다!';
+    if (key) {
+      try { bgImg = await fetchAiBackgroundByTags(key, tags, $('thumbRatio').value, $('thumbTemplate').value); msg = '🔥 AI 배경 + 해시태그 썸네일이 완성되었습니다!'; }
+      catch (apiErr) { msg = '기본 썸네일로 생성했습니다. (' + apiErr.message + ')'; }
+    }
+    var outUrl = composeShortsThumbnail(bgImg, bgImg ? bgImg.naturalWidth : 0, bgImg ? bgImg.naturalHeight : 0, tags, $('thumbRatio').value, $('thumbTemplate').value);
+    await applyThumbnailResult(outUrl, msg);
+  } catch (e) { setStatus('썸네일 생성 실패: ' + e.message); }
+  finally { busy = false; setBtns(); }
+};
+
+$('btnThumbFromVideo').onclick = async function () {
+  if (busy) return;
+  if (!videoEl || !videoEl.videoWidth) { setStatus('먼저 영상을 불러와 주세요.'); return; }
+  var tags = parseHashtags($('hashtags').value);
+  if (!tags.length) tags = ['#하이라이트', '#숏폼'];
+  busy = true; setBtns();
+  setStatus('현재 영상 프레임으로 썸네일 생성 중...');
+  try {
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    var outUrl = composeShortsThumbnail(videoEl, videoEl.videoWidth, videoEl.videoHeight, tags, $('thumbRatio').value, $('thumbTemplate').value);
+    await applyThumbnailResult(outUrl, '🎬 현재 영상 프레임으로 썸네일을 완성했습니다!');
+  } catch (e) { setStatus('썸네일 생성 실패: ' + e.message); }
+  finally { busy = false; setBtns(); }
+};
+
+$('btnSaveThumb').onclick = function () {
+  if (!thumbDataUrl) return;
+  var a = document.createElement('a'); a.href = thumbDataUrl; a.download = 'shorts_thumbnail.png'; a.click();
+};
+
+function buildPlatformCaptionsDraft(tags, scriptText, titleText) {
+  var tagStr = tags.join(' ');
+  var coreTopic = (titleText || scriptText.split('\n')[0] || tags.map(function (t) { return t.replace(/^#/, ''); }).join(' ')).trim();
+  if (coreTopic.length > 60) coreTopic = coreTopic.slice(0, 58) + '…';
+  return [
+    '[검수 상태: 발행 전 검수 대기 · 비공개/임시저장 권장]', '',
+    '■ 인스타 릴스', coreTopic + ' ✨', '끝까지 보시면 핵심 포인트가 정리됩니다!', tagStr, '',
+    '■ 유튜브 쇼츠', coreTopic + ' #Shorts', '핵심만 빠르게 담은 숏폼 영상입니다.', tagStr, '',
+    '■ 틱톡 (TikTok)', coreTopic + ' 🔥', tagStr, '',
+    '■ 네이버 블로그 · 클립', '제목: ' + coreTopic, '요약: ' + (scriptText.replace(/\n+/g, ' ').slice(0, 140) || coreTopic), '태그: ' + tagStr
+  ].join('\n');
+}
+
+$('btnGenCaptions').onclick = async function () {
+  var tags = parseHashtags($('hashtags').value);
+  if (!tags.length) { setStatus('해시태그를 먼저 입력해 주세요.'); return; }
+  var scriptText = $('script').value.trim(), titleText = $('title').value.trim(), key = $('apikey').value.trim();
+  $('captionOut').value = buildPlatformCaptionsDraft(tags, scriptText, titleText);
+  $('captionBox').hidden = false;
+  if (!key) { setStatus('플랫폼별 설명 초안을 생성했습니다!'); return; }
+
+  setStatus('AI가 플랫폼별 설명을 다듬는 중...');
+  try {
+    var prompt = '다음 해시태그와 대본을 바탕으로 한국 크리에이터용 소셜 업로드 설명 초안을 작성해 주세요. 인스타 릴스, 유튜브 쇼츠, 틱톡, 네이버 블로그/클립에 어울리게 작성하고 해시태그를 포함하세요.\n해시태그: ' + tags.join(' ') + '\n제목: ' + titleText + '\n대본: ' + scriptText;
+    var res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(key), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+    });
+    var j = await res.json().catch(function () { return {}; });
+    var aiText = j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts && j.candidates[0].content.parts[0] && j.candidates[0].content.parts[0].text;
+    if (res.ok && aiText) {
+      $('captionOut').value = '[검수 상태: 발행 전 검수 대기 · 비공개/임시저장 권장]\n\n' + aiText.trim();
+      setStatus('AI 플랫폼별 설명 생성 완료!');
+    }
+  } catch (e) {}
+};
+
+$('btnCopyCaption').onclick = function () {
+  var txt = $('captionOut').value;
+  if (!txt) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(function () { setStatus('클립보드에 복사되었습니다!'); });
+  } else {
+    $('captionOut').select(); document.execCommand('copy'); setStatus('복사되었습니다!');
+  }
+};
+
+$('btnSendQueue').onclick = async function () {
+  var hook = $('webhookUrl').value.trim();
+  if (!hook) { setStatus('음성·출력 탭에서 Make.com 웹훅 URL을 먼저 입력해 주세요.'); return; }
+  setStatus('Make.com 검수 대기열로 전송 중...');
+  try {
+    var res = await fetch(hook, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        review_required: $('reviewGate').checked,
+        publish_status: $('reviewGate').checked ? 'draft_or_private_review' : 'scheduled',
+        hashtags: parseHashtags($('hashtags').value),
+        caption_bundle: $('captionOut').value.trim(),
+        title: $('title').value.trim(),
+        script: $('script').value.trim(),
+        created_at: new Date().toISOString()
+      })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    setStatus('🛡️ 검수 대기열 전송 완료!');
+  } catch (e) { setStatus('전송 실패: ' + e.message); }
+};
+
+// ---------- 10. Google Cloud TTS ----------
+function narrKey() {
+  return JSON.stringify([$('script').value, $('voice').value, $('rate').value, $('pitch').value, $('voiceGap').value, $('subDelay').value, videoEl ? videoEl.duration : 0]);
+}
 function setBtns() {
   $('btnTts').disabled = busy;
   $('btnMake').disabled = busy;
+  $('btnMakeTop').disabled = busy;
   $('btnListen').disabled = busy || !narr;
 }
-
-$('apikey').value = lsGet('gkey', '');
-$('rate').value = lsGet('grate', '1');
-if (!$('apikey').value) $('settings').open = true;
-$('apikey').addEventListener('change', function () { lsSet('gkey', $('apikey').value.trim()); });
-$('rate').addEventListener('change', function () { lsSet('grate', $('rate').value); });
-$('voice').addEventListener('change', function () { lsSet('gvoice', $('voice').value); });
-
 function gFetch(url, opts) {
   return fetch(url, opts).then(function (r) {
     return r.json().catch(function () { return {}; }).then(function (j) {
-      if (!r.ok) throw new Error((j.error && j.error.message) || ('요청에 실패했어요 (' + r.status + ')'));
+      if (!r.ok) throw new Error((j.error && j.error.message) || ('HTTP ' + r.status));
       return j;
     });
   });
 }
-
 function voiceRank(name) {
   if (/Wavenet/i.test(name)) return 0;
   if (/Standard/i.test(name)) return 1;
   if (/Neural2/i.test(name)) return 2;
-  if (/Chirp3/i.test(name)) return 3;
-  return 4;
+  return 3;
 }
-
 function loadVoices() {
   var key = $('apikey').value.trim();
-  if (!key) { setStatus('먼저 API 키를 입력하세요.'); return Promise.resolve(); }
+  if (!key) { setStatus('API 키를 먼저 입력하세요.'); return Promise.resolve(); }
   lsSet('gkey', key);
-  setStatus('목소리 목록을 불러오는 중...');
+  setStatus('목소리 목록 불러오는 중...');
   return gFetch('https://texttospeech.googleapis.com/v1/voices?languageCode=ko-KR&key=' + encodeURIComponent(key))
     .then(function (j) {
-      var list = (j.voices || []).slice().sort(function (a, b) {
-        return voiceRank(a.name) - voiceRank(b.name) || a.name.localeCompare(b.name);
-      });
-      if (!list.length) throw new Error('한국어 목소리를 찾지 못했어요.');
-      var sel = $('voice');
-      sel.innerHTML = '';
+      var list = (j.voices || []).slice().sort(function (a, b) { return voiceRank(a.name) - voiceRank(b.name) || a.name.localeCompare(b.name); });
+      var sel = $('voice'); sel.innerHTML = '';
       list.forEach(function (v) {
-        var o = document.createElement('option');
-        o.value = v.name;
+        var o = document.createElement('option'); o.value = v.name;
         var g = v.ssmlGender === 'FEMALE' ? '여성' : (v.ssmlGender === 'MALE' ? '남성' : '');
         o.textContent = v.name.replace('ko-KR-', '') + (g ? ' (' + g + ')' : '');
         sel.appendChild(o);
@@ -1635,7 +2180,7 @@ function loadVoices() {
       var saved = lsGet('gvoice', '');
       if (saved) sel.value = saved;
       if (!sel.value) sel.selectedIndex = 0;
-      setStatus('목소리 ' + list.length + '개를 불러왔어요.');
+      setStatus('한국어 목소리 ' + list.length + '개 로드 완료.');
     })
     .catch(function (e) { setStatus('목소리 목록 실패: ' + e.message); });
 }
@@ -1644,13 +2189,8 @@ if ($('apikey').value) loadVoices();
 
 function ttsBuffer(text, voice, rate, pitch, key) {
   return gFetch('https://texttospeech.googleapis.com/v1/text:synthesize?key=' + encodeURIComponent(key), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      input: { text: text },
-      voice: { languageCode: 'ko-KR', name: voice },
-      audioConfig: { audioEncoding: 'MP3', speakingRate: rate, pitch: pitch }
-    })
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ input: { text: text }, voice: { languageCode: 'ko-KR', name: voice }, audioConfig: { audioEncoding: 'MP3', speakingRate: rate, pitch: pitch } })
   }).then(function (j) {
     var bin = atob(j.audioContent);
     var bytes = new Uint8Array(bin.length);
@@ -1661,31 +2201,24 @@ function ttsBuffer(text, voice, rate, pitch, key) {
 
 $('btnTts').onclick = function () {
   if (busy) return;
-  var key = $('apikey').value.trim();
-  var voice = $('voice').value;
-  var rate = parseFloat($('rate').value) || 1;
-  var pitch = parseFloat($('pitch').value) || 0;
-  var gap = getGap();
+  var key = $('apikey').value.trim(), voice = $('voice').value;
+  var rate = parseFloat($('rate').value) || 1, pitch = parseFloat($('pitch').value) || 0, gap = getGap();
   var parsed = parseLines($('script').value, videoEl ? videoEl.duration : 0);
-  if (!key) { $('settings').open = true; setStatus('음성 설정에서 Google Cloud API 키를 입력해 주세요.'); return; }
-  if (!voice) { $('settings').open = true; setStatus('음성 설정에서 [목소리 목록 불러오기]를 눌러 목소리를 골라 주세요.'); return; }
-  if (!parsed.length) { setStatus('읽어줄 글을 적어 주세요.'); return; }
+  if (!key || !voice) { setStatus('음성·출력 탭에서 API 키와 목소리를 먼저 설정해 주세요.'); return; }
+  if (!parsed.length) { setStatus('읽어줄 대본을 적어 주세요.'); return; }
 
   var c;
   try { c = getCtx(); c.resume(); } catch (e) { setStatus(e.message); return; }
   busy = true; setBtns();
-  var buffers = [];
-  var chain = Promise.resolve();
+  var buffers = [], chain = Promise.resolve();
   parsed.forEach(function (item, i) {
     chain = chain.then(function () {
-      setStatus('음성을 만드는 중... (' + (i + 1) + '/' + parsed.length + ')');
+      setStatus('AI 음성 합성 중... (' + (i + 1) + '/' + parsed.length + ')');
       return ttsBuffer(item.text, voice, rate, pitch, key).then(function (b) { buffers.push(b); });
     });
   });
   chain.then(function () {
-    var cursor = 0;
-    var cues = [];
-    var maxEnd = videoEl && videoEl.duration ? videoEl.duration : 0;
+    var cursor = 0, cues = [], maxEnd = videoEl && videoEl.duration ? videoEl.duration : 0;
     buffers.forEach(function (b, i) {
       var item = parsed[i];
       var st = (item.start !== null) ? Math.max(cursor, item.start) : cursor;
@@ -1695,27 +2228,23 @@ $('btnTts').onclick = function () {
       if (en > maxEnd) maxEnd = en;
     });
     narr = { key: narrKey(), buffers: buffers, cues: cues, end: maxEnd };
-    setStatus('음성이 준비됐어요. [음성 들어보기]로 확인하거나 [영상 만들기]를 누르세요.');
-  }).catch(function (e) {
-    narr = null;
-    setStatus('음성 만들기 실패: ' + e.message);
-  }).then(function () { busy = false; setBtns(); });
+    setStatus('AI 음성 준비 완료! 미리듣기 또는 최종 렌더링을 진행하세요.');
+  }).catch(function (e) { narr = null; setStatus('음성 생성 실패: ' + e.message); })
+    .then(function () { busy = false; setBtns(); });
 };
 
 $('btnListen').onclick = function () {
   if (!narr || busy) return;
-  var c = getCtx();
-  c.resume();
+  var c = getCtx(); c.resume();
   var t0 = c.currentTime + 0.1;
   narr.buffers.forEach(function (b, i) {
-    var s = c.createBufferSource();
-    s.buffer = b;
-    s.connect(c.destination);
+    var s = c.createBufferSource(); s.buffer = b; s.connect(c.destination);
     s.start(t0 + narr.cues[i].speakAt);
   });
-  setStatus('재생 중...');
+  setStatus('AI 나레이션 재생 중...');
 };
 
+// ---------- 11. 비디오 파일 로드 & 최종 렌더링 ----------
 $('file').onchange = function () {
   var f = $('file').files[0];
   if (!f) return;
@@ -1723,111 +2252,51 @@ $('file').onchange = function () {
   if (videoUrl) URL.revokeObjectURL(videoUrl);
   videoUrl = URL.createObjectURL(f);
   var v = document.createElement('video');
-  v.playsInline = true;
-  v.setAttribute('playsinline', '');
-  v.setAttribute('webkit-playsinline', '');
-  v.preload = 'auto';
-  v.muted = false;
+  v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
+  v.preload = 'auto'; v.muted = false;
   v.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:16px;height:16px;opacity:0;pointer-events:none';
   v.onloadedmetadata = function () {
-    $('finfo').textContent = f.name + ' · ' + v.videoWidth + 'x' + v.videoHeight + ' · ' + v.duration.toFixed(1) + '초';
-    $('liveStageWrap').hidden = false;
+    $('finfo').textContent = f.name + ' (' + v.videoWidth + '×' + v.videoHeight + ' · ' + v.duration.toFixed(1) + 's)';
+    $('emptyMonitor').hidden = true;
+    $('liveCanvas').hidden = false;
+    $('transportBar').hidden = false;
     $('btnLivePlay').textContent = '▶ 재생';
     refreshCuePreview();
     v.currentTime = Math.min(0.1, Math.max(0, v.duration * 0.05));
-    setStatus('영상을 불러왔어요! 실시간 미리보기 화면을 보면서 글·효과·위치를 자유롭게 수정해 보세요.');
+    setStatus('영상 로드 완료! 스타일 50종과 모션 50종을 실시간으로 적용해 보세요.');
   };
-  v.onseeked = function () {
-    if (!busy) renderLivePreviewFrame();
-  };
-  v.onended = function () {
-    $('btnLivePlay').textContent = '▶ 재생';
-    if (!busy) renderLivePreviewFrame();
-  };
-  v.onerror = function () { $('finfo').textContent = ''; setStatus('이 영상을 열 수 없어요. 다른 영상으로 시도해 주세요.'); };
+  v.onseeked = function () { if (!busy) renderLivePreviewFrame(); };
+  v.onended = function () { $('btnLivePlay').textContent = '▶ 재생'; if (!busy) renderLivePreviewFrame(); };
+  v.onerror = function () { setStatus('이 영상을 열 수 없습니다.'); };
   document.body.appendChild(v);
   v.src = videoUrl;
   videoEl = v;
   $('result').hidden = true;
 };
 
-function wrapText(g, text, fontStr, maxW) {
-  g.font = fontStr;
-  var out = [], cur = '';
-  for (var ch of text) {
-    if (cur && g.measureText(cur + ch).width > maxW) {
-      out.push(cur.trim());
-      cur = (ch === ' ') ? '' : ch;
-    } else {
-      cur += ch;
-    }
-  }
-  if (cur.trim()) out.push(cur.trim());
-  return out;
-}
-
-function buildTextLayer(W, H, text, size, x, y, bottomAnchored, fontFamily, subStyle) {
+function buildTextLayer(W, H, text, size, x, y, bottomAnchored, fontFamily, styleId) {
   var layer = document.createElement('canvas');
-  layer.width = W;
-  layer.height = H;
-  var g = layer.getContext('2d');
-  drawTextDirect(g, W, H, text, size, x, y, bottomAnchored, fontFamily, subStyle);
+  layer.width = W; layer.height = H;
+  drawTextDirect(layer.getContext('2d'), W, H, text, size, x, y, bottomAnchored, fontFamily, styleId);
   return layer;
-}
-
-function getAnimTransform(elapsedSinceStart, animType) {
-  if (animType === 'none' || elapsedSinceStart < 0) return { scale: 1, alpha: 1 };
-  if (animType === 'fade') return { scale: 1, alpha: Math.min(1, elapsedSinceStart / 0.18) };
-  if (animType === 'snap') {
-    var p = Math.min(1, elapsedSinceStart / 0.14);
-    return { scale: 1.18 - 0.18 * p, alpha: Math.min(1, p * 2) };
-  }
-  var d = 0.22;
-  if (elapsedSinceStart >= d) return { scale: 1, alpha: 1 };
-  var t = elapsedSinceStart / d;
-  var bounceScale = t < 0.6
-    ? 0.78 + (1.12 - 0.78) * (t / 0.6)
-    : 1.12 - (1.12 - 1.0) * ((t - 0.6) / 0.4);
-  return { scale: bounceScale, alpha: Math.min(1, t * 3) };
 }
 
 function buildPhotoCutLayer(W, H, img, mode) {
   var layer = document.createElement('canvas');
-  layer.width = W;
-  layer.height = H;
-  var g = layer.getContext('2d');
-  drawPhotoCutDirect(g, W, H, img, mode);
+  layer.width = W; layer.height = H;
+  drawPhotoCutDirect(layer.getContext('2d'), W, H, img, mode);
   return layer;
 }
 
 function buildIntroLayer(W, H, img) {
   var layer = document.createElement('canvas');
-  layer.width = W;
-  layer.height = H;
+  layer.width = W; layer.height = H;
   var g = layer.getContext('2d');
-  g.fillStyle = '#000000';
-  g.fillRect(0, 0, W, H);
+  g.fillStyle = '#000000'; g.fillRect(0, 0, W, H);
   var sc = Math.min(W / img.width, H / img.height);
-  var dw = Math.round(img.width * sc);
-  var dh = Math.round(img.height * sc);
+  var dw = Math.round(img.width * sc), dh = Math.round(img.height * sc);
   g.drawImage(img, Math.round((W - dw) / 2), Math.round((H - dh) / 2), dw, dh);
   return layer;
-}
-
-function getCanvasFilter(effectName) {
-  switch (effectName) {
-    case 'vivid': return 'contrast(1.16) saturate(1.28)';
-    case 'bw_film': return 'grayscale(1) contrast(1.18)';
-    case 'sepia_vintage': return 'sepia(0.75) contrast(1.06)';
-    case 'cyber_neon': return 'hue-rotate(22deg) saturate(1.45) contrast(1.12)';
-    case 'golden_hour': return 'sepia(0.28) saturate(1.25) brightness(1.04)';
-    case 'cool_blue': return 'hue-rotate(190deg) saturate(0.85) brightness(0.98)';
-    case 'dramatic_contrast': return 'contrast(1.38) brightness(0.95)';
-    case 'pastel_soft': return 'saturate(0.78) brightness(1.08) contrast(0.94)';
-    case 'color_invert': return 'invert(1)';
-    case 'high_key': return 'brightness(1.14) contrast(0.92)';
-    default: return 'none';
-  }
 }
 
 function pickMime() {
@@ -1841,29 +2310,19 @@ function pickMime() {
     'video/webm;codecs=vp9,opus',
     'video/webm'
   ];
-  for (var i = 0; i < list.length; i++) {
-    if (MediaRecorder.isTypeSupported(list[i])) return list[i];
-  }
+  for (var i = 0; i < list.length; i++) if (MediaRecorder.isTypeSupported(list[i])) return list[i];
   return '';
 }
 
 async function renderVideo(o) {
-  if (document.fonts && document.fonts.ready) {
-    try { await document.fonts.ready; } catch (e) {}
-  }
-
-  var c = getCtx();
-  var v = videoEl;
-  var W = o.W, H = o.H, FPS = o.fps;
-
+  if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) {} }
+  var c = getCtx(), v = videoEl, W = o.W, H = o.H, FPS = o.fps;
   var canvas = document.createElement('canvas');
-  canvas.width = W;
-  canvas.height = H;
+  canvas.width = W; canvas.height = H;
   var g = canvas.getContext('2d', { alpha: false, desynchronized: true });
 
   var bg = document.createElement('canvas');
-  bg.width = 16;
-  bg.height = Math.max(2, Math.round(16 * H / W));
+  bg.width = 16; bg.height = Math.max(2, Math.round(16 * H / W));
   var bgc = bg.getContext('2d', { alpha: false });
 
   var dest = c.createMediaStreamDestination();
@@ -1871,18 +2330,13 @@ async function renderVideo(o) {
   try { v._node.disconnect(); } catch (e) {}
   var gain = c.createGain();
   gain.gain.value = o.origVol;
-  v._node.connect(gain);
-  gain.connect(dest);
+  v._node.connect(gain); gain.connect(dest);
 
   var introDur = (o.includeThumbIntro && thumbImgEl) ? 1.5 : 0;
   var introLayer = introDur > 0 ? buildIntroLayer(W, H, thumbImgEl) : null;
 
   var renderedPhotoCuts = photoCuts.map(function (pc) {
-    return {
-      start: pc.start + introDur,
-      end: pc.end + introDur,
-      layer: buildPhotoCutLayer(W, H, pc.img, pc.mode)
-    };
+    return { start: pc.start + introDur, end: pc.end + introDur, layer: buildPhotoCutLayer(W, H, pc.img, pc.mode) };
   });
 
   var cues = [];
@@ -1897,9 +2351,7 @@ async function renderVideo(o) {
   var subPx = Math.round(W * o.fontSizeRatio);
   var subX = W * o.subPosXRatio;
   var subY = H * o.subPosYRatio;
-  var titleLayer = o.title
-    ? buildTextLayer(W, H, o.title, Math.round(W * 0.062), W * 0.5, H * 0.09, false, o.fontFamily, 'white_stroke')
-    : null;
+  var titleLayer = o.title ? buildTextLayer(W, H, o.title, Math.round(W * 0.062), W * 0.5, H * 0.09, false, o.fontFamily, 's01') : null;
 
   var cueLayers = cues.map(function (cue) {
     return {
@@ -1914,55 +2366,39 @@ async function renderVideo(o) {
   var sf = Math.min(W / vw, H / vh);
   var fw = Math.round(vw * sf), fh = Math.round(vh * sf);
   var fx = Math.round((W - fw) / 2), fy = Math.round((H - fh) / 2);
-
   var filterStr = getCanvasFilter(o.videoEffect);
   var bgReady = false;
 
   function drawFrame(t) {
     if (introLayer && t < introDur) {
-      g.filter = 'none';
-      g.drawImage(introLayer, 0, 0);
-      return;
+      g.filter = 'none'; g.drawImage(introLayer, 0, 0); return;
     }
-
     if (!isFullScreenMatch) {
       if (!bgReady && v.readyState >= 2) {
         var sc = Math.max(bg.width / vw, bg.height / vh);
-        var bw = vw * sc, bh = vh * sc;
-        bgc.drawImage(v, (bg.width - bw) / 2, (bg.height - bh) / 2, bw, bh);
+        bgc.drawImage(v, (bg.width - vw * sc) / 2, (bg.height - vh * sc) / 2, vw * sc, vh * sc);
         bgReady = true;
       }
-      g.filter = 'none';
-      g.drawImage(bg, 0, 0, W, H);
-      g.fillStyle = 'rgba(0,0,0,0.3)';
-      g.fillRect(0, 0, W, H);
+      g.filter = 'none'; g.drawImage(bg, 0, 0, W, H);
+      g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(0, 0, W, H);
     }
 
-    var scale = 1;
-    var offsetX = 0;
-    var offsetY = 0;
-    var relT = Math.max(0, t - introDur);
-
-    if (o.videoEffect === 'kenburns') {
-      scale = 1 + Math.min(0.12, relT * 0.015);
-    } else if (o.videoEffect === 'pulse') {
-      scale = 1 + 0.03 * Math.abs(Math.sin(t * Math.PI * 2));
-    } else if (o.videoEffect === 'camera_shake') {
+    var scale = 1, offsetX = 0, offsetY = 0, relT = Math.max(0, t - introDur);
+    if (o.videoEffect === 'kenburns') scale = 1 + Math.min(0.12, relT * 0.015);
+    else if (o.videoEffect === 'pulse') scale = 1 + 0.03 * Math.abs(Math.sin(t * Math.PI * 2));
+    else if (o.videoEffect === 'camera_shake') {
       offsetX = Math.round(Math.sin(t * 36) * (W * 0.012));
       offsetY = Math.round(Math.cos(t * 42) * (H * 0.008));
       scale = 1.03;
     } else if (o.videoEffect === 'pan_swing') {
-      offsetX = Math.round(Math.sin(relT * 1.8) * (W * 0.045));
-      scale = 1.1;
+      offsetX = Math.round(Math.sin(relT * 1.8) * (W * 0.045)); scale = 1.1;
     } else if (o.videoEffect === 'bounce_wave') {
-      offsetY = Math.round(Math.sin(relT * 5.0) * (H * 0.02));
-      scale = 1.05;
+      offsetY = Math.round(Math.sin(relT * 5.0) * (H * 0.02)); scale = 1.05;
     }
 
     g.filter = filterStr;
     if (scale !== 1 || offsetX !== 0 || offsetY !== 0) {
-      var dw = Math.round(fw * scale);
-      var dh = Math.round(fh * scale);
+      var dw = Math.round(fw * scale), dh = Math.round(fh * scale);
       g.drawImage(v, Math.round((W - dw) / 2) + offsetX, Math.round((H - dh) / 2) + offsetY, dw, dh);
     } else {
       g.drawImage(v, fx, fy, fw, fh);
@@ -1971,31 +2407,22 @@ async function renderVideo(o) {
 
     if (o.videoEffect === 'cinema') {
       var barH = Math.round(H * 0.11);
-      g.fillStyle = '#000000';
-      g.fillRect(0, 0, W, barH);
-      g.fillRect(0, H - barH, W, barH);
+      g.fillStyle = '#000000'; g.fillRect(0, 0, W, barH); g.fillRect(0, H - barH, W, barH);
     } else if (o.videoEffect === 'vignette_focus') {
       var rad = g.createRadialGradient(W * 0.5, H * 0.5, Math.min(W, H) * 0.25, W * 0.5, H * 0.5, Math.max(W, H) * 0.72);
-      rad.addColorStop(0, 'rgba(0,0,0,0)');
-      rad.addColorStop(1, 'rgba(0,0,0,0.68)');
-      g.fillStyle = rad;
-      g.fillRect(0, 0, W, H);
+      rad.addColorStop(0, 'rgba(0,0,0,0)'); rad.addColorStop(1, 'rgba(0,0,0,0.68)');
+      g.fillStyle = rad; g.fillRect(0, 0, W, H);
     } else if (o.videoEffect === 'crt_scanline') {
       g.fillStyle = 'rgba(0, 0, 0, 0.22)';
       for (var sy = 0; sy < H; sy += 8) g.fillRect(0, sy, W, 3);
     } else if (o.videoEffect === 'film_grain') {
       g.fillStyle = 'rgba(255, 255, 255, 0.06)';
-      var gx = Math.round(((Math.sin(t * 97) + 1) * 0.5) * (W - 120));
-      var gy = Math.round(((Math.cos(t * 131) + 1) * 0.5) * (H - 120));
-      g.fillRect(gx, gy, 120, 120);
+      g.fillRect(Math.round(((Math.sin(t * 97) + 1) * 0.5) * (W - 120)), Math.round(((Math.cos(t * 131) + 1) * 0.5) * (H - 120)), 120, 120);
     }
 
     for (var p = 0; p < renderedPhotoCuts.length; p++) {
       var pc = renderedPhotoCuts[p];
-      if (t >= pc.start && t <= pc.end) {
-        g.drawImage(pc.layer, 0, 0);
-        break;
-      }
+      if (t >= pc.start && t <= pc.end) { g.drawImage(pc.layer, 0, 0); break; }
     }
 
     if (titleLayer) g.drawImage(titleLayer, 0, 0);
@@ -2003,18 +2430,8 @@ async function renderVideo(o) {
     for (var i = 0; i < cueLayers.length; i++) {
       var cl = cueLayers[i];
       if (t >= cl.start && t <= cl.end) {
-        var tr = getAnimTransform(t - cl.start, o.subAnim);
-        if (tr.scale === 1 && tr.alpha === 1) {
-          g.drawImage(cl.layer, 0, 0);
-        } else {
-          g.save();
-          g.globalAlpha = tr.alpha;
-          g.translate(subX, subY);
-          g.scale(tr.scale, tr.scale);
-          g.translate(-subX, -subY);
-          g.drawImage(cl.layer, 0, 0);
-          g.restore();
-        }
+        var tr = getAnimTransform(t - cl.start, o.subAnim, W, H);
+        applyAnimAndDrawLayer(g, W, H, cl.layer, subX, subY, tr);
         break;
       }
     }
@@ -2044,123 +2461,85 @@ async function renderVideo(o) {
     if (rec.state !== 'inactive') { try { rec.stop(); } catch (e) {} }
   }
 
-  try {
-    await playP;
-    await c.resume();
-  } catch (err) {
-    stopNow();
-    throw new Error('영상을 재생하지 못했어요. 다시 [영상 만들기]를 눌러 주세요.');
-  }
-  if (c.state !== 'running') {
-    stopNow();
-    throw new Error('오디오를 시작하지 못했어요. 화면을 한 번 터치한 뒤 다시 시도해 주세요.');
-  }
+  try { await playP; await c.resume(); } catch (err) { stopNow(); throw new Error('영상 재생을 시작하지 못했습니다.'); }
+  if (c.state !== 'running') { stopNow(); throw new Error('오디오를 시작하지 못했습니다. 화면을 한 번 터치 후 다시 시도해 주세요.'); }
 
   drawFrame(0);
-
-  var perf0 = performance.now();
-  var audio0 = c.currentTime;
-  var sources = [];
+  var perf0 = performance.now(), audio0 = c.currentTime, sources = [];
   if (o.useTts && narr) {
     narr.buffers.forEach(function (b, i) {
-      var s = c.createBufferSource();
-      s.buffer = b;
-      s.connect(dest);
+      var s = c.createBufferSource(); s.buffer = b; s.connect(dest);
       s.start(audio0 + introDur + narr.cues[i].speakAt);
       sources.push(s);
     });
   }
 
   var wl = null;
-  if (navigator.wakeLock && navigator.wakeLock.request) {
-    navigator.wakeLock.request('screen').then(function (l) { wl = l; }).catch(function () {});
-  }
+  if (navigator.wakeLock && navigator.wakeLock.request) navigator.wakeLock.request('screen').then(function (l) { wl = l; }).catch(function () {});
 
   return new Promise(function (resolve) {
-    var done = false;
-    var rafId = null;
-    var lastStatusPct = -1;
-
+    var done = false, rafId = null, lastStatusPct = -1;
     function end(aborted) {
-      if (done) return;
-      done = true;
+      if (done) return; done = true;
       document.removeEventListener('visibilitychange', onVis);
       if (rafId) cancelAnimationFrame(rafId);
       sources.forEach(function (s) { try { s.stop(); } catch (e) {} });
       if (wl) { try { wl.release(); } catch (e) {} }
       stopNow();
-      stopped.then(function () {
-        resolve(aborted ? null : new Blob(chunks, { type: rec.mimeType || mime || 'video/mp4' }));
-      });
+      stopped.then(function () { resolve(aborted ? null : new Blob(chunks, { type: rec.mimeType || mime || 'video/mp4' })); });
     }
-
     function onVis() { if (document.hidden) end(true); }
     document.addEventListener('visibilitychange', onVis);
 
-    var frameInterval = 1000 / FPS;
-    var lastFrameTime = performance.now();
-
+    var frameInterval = 1000 / FPS, lastFrameTime = performance.now();
     function loop(now) {
       if (done) return;
       rafId = requestAnimationFrame(loop);
-
       var elapsed = now - lastFrameTime;
       if (elapsed < frameInterval * 0.85) return;
       lastFrameTime = now - (elapsed % frameInterval);
 
       var wall = (now - perf0) / 1000;
-      var t = (!v.paused && !v.ended && v.currentTime > 0)
-        ? Math.max(wall, v.currentTime + introDur)
-        : wall;
-
+      var t = (!v.paused && !v.ended && v.currentTime > 0) ? Math.max(wall, v.currentTime + introDur) : wall;
       drawFrame(t);
 
       var pct = Math.min(99, Math.floor(t / total * 100));
       if (pct !== lastStatusPct) {
-        lastStatusPct = pct;
-        setProgress(pct);
-        setStatus('영상 인코딩 중... ' + pct + '%\n(화면을 켜둔 채 잠시만 기다려 주세요)');
+        lastStatusPct = pct; setProgress(pct);
+        setStatus('최종 영상 인코딩 중... ' + pct + '%');
       }
-
-      if (t >= total || (v.ended && (!o.useTts || !narr || t >= narr.end + introDur))) {
-        end(false);
-      }
+      if (t >= total || (v.ended && (!o.useTts || !narr || t >= narr.end + introDur))) end(false);
     }
-
     rafId = requestAnimationFrame(loop);
   });
 }
 
-$('btnMake').onclick = function () {
+function startRenderPipeline() {
   if (busy) return;
-  if (!videoEl || !videoEl.videoWidth) { setStatus('먼저 영상을 선택해 주세요.'); return; }
-  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) {
-    setStatus('이 브라우저에서는 영상 만들기를 지원하지 않아요.');
-    return;
-  }
-  var script = $('script').value.trim();
-  var title = $('title').value.trim();
+  if (!videoEl || !videoEl.videoWidth) { setStatus('상단 「영상 불러오기」에서 먼저 영상을 선택해 주세요.'); return; }
+  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) { setStatus('이 브라우저는 영상 내보내기를 지원하지 않습니다.'); return; }
+
+  var script = $('script').value.trim(), title = $('title').value.trim();
   var includeIntro = $('includeThumbIntro').checked && !!thumbImgEl;
   var hasPhotoCuts = photoCuts.length > 0;
   var useTts = $('useTts').checked && !!script;
   var showSub = $('showSub').checked;
+
   if (!script && !title && !includeIntro && !hasPhotoCuts) {
-    setStatus('넣을 글, 고정 제목, 사진 컷, 또는 썸네일 인트로 중 하나는 선택해 주세요.');
+    setStatus('자막, 고정 제목, 사진 컷, 또는 썸네일 인트로 중 최소 한 가지를 추가해 주세요.');
     return;
   }
   if (useTts && (!narr || narr.key !== narrKey())) {
-    setStatus('먼저 [① 음성 만들기]를 눌러 주세요. (글이나 목소리, 속도·톤·시간을 바꿨다면 다시 만들어야 해요)');
+    setStatus('먼저 [① AI 음성 생성] 버튼을 눌러 음성을 만들어 주세요.');
     return;
   }
 
   var q = $('quality').value;
-  var W = (q === '720_30') ? 720 : 1080;
-  var H = (q === '720_30') ? 1280 : 1920;
-  var fps = (q === '1080_60') ? 60 : 30;
-
   var opts = {
-    W: W, H: H, fps: fps, title: title, useTts: useTts, showSub: showSub,
-    includeThumbIntro: includeIntro,
+    W: (q === '720_30') ? 720 : 1080,
+    H: (q === '720_30') ? 1280 : 1920,
+    fps: (q === '1080_60') ? 60 : 30,
+    title: title, useTts: useTts, showSub: showSub, includeThumbIntro: includeIntro,
     cues: parseLines(script, videoEl.duration),
     origVol: parseFloat($('orig').value),
     fontFamily: $('fontFamily').value,
@@ -2172,49 +2551,31 @@ $('btnMake').onclick = function () {
     videoEffect: $('videoEffect').value
   };
 
-  busy = true; setBtns();
-  $('result').hidden = true;
-  setProgress(0);
-
-  var p;
-  try { p = renderVideo(opts); } catch (e) { p = Promise.reject(e); }
-  p.then(function (blob) {
-    if (!blob) { setProgress(null); setStatus('중단됐어요. 화면을 켜둔 채 이 화면에 머물러서 다시 시도해 주세요.'); return; }
-    if (blob.size < 2000) { setProgress(null); setStatus('영상이 비어 있어요. 다시 시도해 주세요.'); return; }
+  busy = true; setBtns(); $('result').hidden = true; setProgress(0);
+  renderVideo(opts).then(function (blob) {
+    if (!blob || blob.size < 2000) { setProgress(null); setStatus('렌더링이 중단되었거나 비어 있습니다. 화면을 켜둔 채 다시 시도해 주세요.'); return; }
     setProgress(100);
-    showResult(blob);
-  }).catch(function (e) {
-    setProgress(null);
-    setStatus('실패: ' + e.message);
-  }).then(function () {
-    busy = false; setBtns();
-    renderLivePreviewFrame();
-  });
-};
-
-function showResult(blob) {
-  if (resultUrl) URL.revokeObjectURL(resultUrl);
-  resultBlob = blob;
-  resultUrl = URL.createObjectURL(blob);
-  var ext = blob.type.indexOf('webm') >= 0 ? 'webm' : 'mp4';
-  $('resultVideo').src = resultUrl;
-  $('dl').href = resultUrl;
-  $('dl').download = 'video.' + ext;
-  $('result').hidden = false;
-  var gateNote = $('reviewGate').checked ? ' (검수 모드 활성: 공개 전 비공개/임시저장 확인 권장)' : '';
-  setStatus('완료!' + gateNote + ' 아래에서 재생 확인 후 저장하세요.');
-  $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (resultUrl) URL.revokeObjectURL(resultUrl);
+    resultBlob = blob; resultUrl = URL.createObjectURL(blob);
+    var ext = blob.type.indexOf('webm') >= 0 ? 'webm' : 'mp4';
+    $('resultVideo').src = resultUrl;
+    $('dl').href = resultUrl; $('dl').download = 'video.' + ext;
+    $('result').hidden = false;
+    setStatus('렌더링 완료!' + ($('reviewGate').checked ? ' (검수 모드 활성)' : ''));
+    $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }).catch(function (e) { setProgress(null); setStatus('렌더링 실패: ' + e.message); })
+    .then(function () { busy = false; setBtns(); renderLivePreviewFrame(); });
 }
+
+$('btnMake').onclick = startRenderPipeline;
+$('btnMakeTop').onclick = startRenderPipeline;
 
 $('btnShare').onclick = function () {
   if (!resultBlob) return;
   var ext = resultBlob.type.indexOf('webm') >= 0 ? 'webm' : 'mp4';
   var file = new File([resultBlob], 'video.' + ext, { type: resultBlob.type });
-  if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    navigator.share({ files: [file] }).catch(function () {});
-  } else {
-    $('dl').click();
-  }
+  if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file] }).catch(function () {});
+  else $('dl').click();
 };
 
 updateSettingsAndLive();
